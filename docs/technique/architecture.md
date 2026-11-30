@@ -1,6 +1,6 @@
 ---
 title: Étude technique - Conception de l'application
-author: ShadRSX, BAYRAMEsadselim
+author: LE Raphaël, BAYRAM Esadselim, MEYER Mattéo
 creator: Typora inc.
 subject: Documentation technique
 header:
