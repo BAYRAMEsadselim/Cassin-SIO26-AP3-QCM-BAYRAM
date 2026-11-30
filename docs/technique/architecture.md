@@ -11,7 +11,7 @@ footer: ${title} - ${author} - Page ${pageNo} / ${totalPages}
 ------
 
 **Date de création** : 23/11/2026
-**Date de modification** : 24/11/2026
+**Date de modification** : 23/11/2026
 **Sommaire :**
 
 > [TOC]
@@ -195,66 +195,84 @@ flowchart LR
 
 ## 4. Modèle conceptuel de données (MCD)
 
-Entités : `FORMATEUR`, `ELEVE`, `ADMINISTRATEUR`, `CLASSE`, `MATIERE`, `QCM`, `QUESTION`, `REPONSE_POSSIBLE`, `MOT_CLE`.
+> Modèle fourni par le professeur (réalisé sous Looping), repris tel quel.
 
-Associations :
+**Entités** : `Utilisateurs`, `TypesRoles`, `Matieres`, `Classes`, `MotsClefs`, `TypesQuestion`, `Qcms`, `Questions`, `ReponsesPossibles`, `Enseignements`, `Copies`.
 
-| Association | Entités liées | Cardinalités |
-|---|---|---|
-| affecter (ternaire) | FORMATEUR ↔ MATIERE ↔ CLASSE | FORMATEUR (0,n) — MATIERE (0,n) — CLASSE (0,n) |
-| regroupe | CLASSE ↔ ELEVE | CLASSE (0,n) — ELEVE (0,1) |
-| concerne | MATIERE ↔ QCM | MATIERE (0,n) — QCM (1,1) |
-| destine | CLASSE ↔ QCM | CLASSE (0,n) — QCM (1,1) |
-| cree | FORMATEUR ↔ QCM | FORMATEUR (0,n) — QCM (1,1) |
-| contient | QCM ↔ QUESTION | QCM (1,n) — QUESTION (0,n) |
-| repondre (ternaire, porte reponseDonnee + estCorrecte) | ELEVE ↔ QCM ↔ QUESTION | ELEVE (0,n) — QCM (0,n) — QUESTION (0,n) |
-| possede | QUESTION ↔ MOT_CLE | QUESTION (0,n) — MOT_CLE (0,n) |
-| peut_avoir | QUESTION ↔ REPONSE_POSSIBLE | QUESTION (1,1) — REPONSE_POSSIBLE (0,n) |
+**Associations** :
 
-`ADMINISTRATEUR` n'est relié à aucune autre entité : ses actions (gestion des comptes/matières/classes/mots-clés) sont des traitements applicatifs (CRUD), pas des données à relier structurellement.
+| Association | Entités liées | Cardinalités | Table issue |
+|---|---|---|---|
+| avoir (rôle) | Utilisateurs ↔ TypesRoles | Utilisateurs (0,n) — TypesRoles (0,n) | `Roles` |
+| inscrire | Utilisateurs (élève) ↔ Classes | Utilisateurs (0,n) — Classes (0,n) | `Inscriptions` |
+| enseigner (ternaire) | Utilisateurs (formateur) ↔ Matieres ↔ Classes | chacun (0,n) — Enseignements (1,1,1) | `Enseignements` (entité propre) |
+| rediger | Utilisateurs (formateur) ↔ Questions | Utilisateurs (0,n) — Questions (1,1) | FK `idFormateur` sur `Questions` |
+| typer | TypesQuestion ↔ Questions | TypesQuestion (0,n) — Questions (1,1) | FK `IdTypeQuestion` sur `Questions` |
+| proposer | Questions ↔ ReponsesPossibles | Questions (1,1) — ReponsesPossibles (0,n) | FK `idQuestion` sur `ReponsesPossibles` |
+| qualifier | Questions ↔ MotsClefs | Questions (0,n) — MotsClefs (0,n) | `Qualifications` |
+| concerner | Matieres ↔ Qcms | Matieres (0,n) — Qcms (1,1) | FK `idMatiere` sur `Qcms` |
+| composer | Questions ↔ Qcms | Questions (0,n) — Qcms (0,n) | `Compositions` |
+| cibler | MotsClefs ↔ Qcms | MotsClefs (0,n) — Qcms (0,n) | `Cibles` |
+| evaluer | Qcms ↔ Enseignements | Qcms (0,n) — Enseignements (0,n) | `Evaluations` |
+| rendre (copie, ternaire) | Utilisateurs (élève) ↔ Qcms → Copies | chacun (0,n) — Copies (1,1,1) | `Copies` (entité propre, porte `note`, `dateValidation`) |
+| choisir | ReponsesPossibles ↔ Copies | ReponsesPossibles (0,n) — Copies (0,n) | `ChoixReponses` (porte `rangChoisi`) |
 
-![MCD de la plateforme QCM](./media/McdQCM.png)
+**Points notables de ce modèle (différents de notre première version) :**
+- Un seul type d'utilisateur (`Utilisateurs`), le rôle n'est plus une entité séparée mais un **attribut multivalué** via `Roles` : un utilisateur peut cumuler plusieurs rôles.
+- Les réponses d'un élève ne sont plus enregistrées question par question directement : chaque tentative de QCM crée une **Copie** (avec une note calculée), et chaque réponse cochée est un **ChoixReponses** lié à cette copie.
+- Les mots-clés servent à **deux usages** : qualifier une question (`Qualifications`) et cibler un QCM (`Cibles`), ce qui permet au système de sélectionner les bonnes questions lors de la génération automatique.
+
+![MCD de la plateforme QCM](./media/QCM.png)
 
 <div style="page-break-after:always"></div>
 
 ## 5. Modèle logique / relationnel (MLD)
 
 ```
-FORMATEUR (idFormateur, nom, prenom, email, motDePasse)
+Matieres (idMatiere, nomMatiere)
 
-ELEVE (idEleve, nom, prenom, email, motDePasse, #idClass)
+Utilisateurs (idUtilisateur, nom, prenom, mail, motDePasse)
 
-ADMINISTRATEUR (idAdministrateur, nom, prenom, email, motDePasse)
+TypesRoles (idRole, intitule)
 
-CLASSE (idClass, nom, annee)
+Roles (#idUtilisateur, #idRole)
 
-MATIERE (idMatiere, nom, affectee)
+Classes (IdClasse, libelle, annee)
 
-AFFECTATION (idAffectation, #idFormateur, #idMatiere, #idClass)
+Inscriptions (#idEleve, #IdClasse)
 
-QCM (idQcm, titre, nbQuestions, dateDebut, dateFin, #idMatiere, #idClass, #idFormateur)
+MotsClefs (IdMotClef, libelle)
 
-QUESTION (idQuestion, enonce, type, commentaire, affectee)
+TypesQuestion (IdTypeQuestion, typeQuestion)
 
-QCM_QUESTION (#idQcm, #idQuestion)
+Qcms (IdQcm, titre, dateDebut, dateFin, nbQuestions, #idMatiere)
 
-REPONSE_POSSIBLE (idReponsePossible, texte, estCorrecte, #idQuestion)
+Enseignements (IdEnseignement, #idFormateur, #idMatiere, #IdClasse)
 
-MOT_CLE (idMotCle, libelle)
+Evaluations (#IdQcm, #IdEnseignement)
 
-QUESTION_MOT_CLE (#idQuestion, #idMotCle)
+Questions (idQuestion, titreQuestion, commentaire, #idFormateur, #IdTypeQuestion)
 
-REPONSE_ELEVE (idReponseEleve, reponseDonnee, estCorrecte, #idEleve, #idQcm, #idQuestion)
+ReponsesPossibles (IdReponsePossible, libelle, estCorrect, rangReponse, #idQuestion)
+
+Compositions (#idQuestion, #IdQcm)
+
+Qualifications (#idQuestion, #IdMotClef)
+
+Cibles (#IdMotClef, #IdQcm)
+
+Copies (IdCopie, dateValidation, note, #IdQcm, #idEleve)
+
+ChoixReponses (#IdReponsePossible, #IdCopie, rangChoisi)
 ```
 
 *(`#` = clé étrangère)*
 
 **Règles de gestion :**
-- `affecter` (ternaire sans attribut propre) devient la table de jonction `AFFECTATION` avec ses 3 clés étrangères.
-- `repondre` (ternaire avec attributs) devient la table `REPONSE_ELEVE`, avec ses 3 clés étrangères + ses propres colonnes.
-- `contient` et `possede` (many-to-many) deviennent des tables de jonction simples.
-- `peut_avoir`, `concerne`, `destine`, `cree`, `regroupe` (1,n) : la clé étrangère se place du côté de l'entité dont la cardinalité max vaut 1 (`REPONSE_POSSIBLE`, `QCM`, `ELEVE` respectivement).
-- Une matière/question/mot-clé déjà `affectee`/utilisée ne peut plus être modifiée (contrôle applicatif).
+- Le rôle d'un utilisateur se détermine en consultant `Roles` : un `idUtilisateur` peut apparaître plusieurs fois (ex. quelqu'un à la fois formateur et administrateur).
+- `Enseignements` est une **entité à part entière** (pas une simple table de jonction) : elle a son propre identifiant `IdEnseignement`, utilisé ensuite par `Evaluations` pour relier un QCM à l'enseignement concerné (donc indirectement à une classe et un formateur).
+- La note d'un élève à un QCM se calcule à partir de `ChoixReponses` (ce qu'il a coché) comparé à `estCorrect` dans `ReponsesPossibles`, puis stockée dans `Copies.note` une fois la copie validée.
+- Un mot-clé peut qualifier une question (`Qualifications`) et/ou cibler un QCM (`Cibles`) : ce sont deux usages distincts, pas redondants.
 
 <div style="page-break-after:always"></div>
 
