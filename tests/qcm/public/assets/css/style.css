@@ -1,0 +1,28 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #222; }
+header { display: flex; gap: 1.5rem; align-items: center; padding: .75rem 1.5rem; background: #1f3a5f; color: #fff; }
+header a { color: #fff; margin-right: 1rem; }
+header form.inline { margin-left: auto; }
+main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
+label { display: block; margin: .75rem 0; }
+input[type=text], input[type=email], input[type=password] { display: block; width: 100%; max-width: 360px; padding: .4rem; }
+.bouton, button { padding: .4rem .8rem; cursor: pointer; }
+.flash { padding: .6rem .8rem; border-radius: 4px; }
+.flash.ok { background: #e3f6e8; }
+.flash.erreur { background: #fde7e7; }
+form.inline { display: inline; }
+.question { margin: 1rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+
+/* Questions */
+.filtres { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
+textarea { display: block; width: 100%; max-width: 640px; padding: .4rem; }
+select { padding: .3rem; }
+#propositions { padding-left: 1.5rem; }
+.proposition { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; }
+.proposition input[type=text] { max-width: 360px; }
+.proposition .col-correcte { margin: 0; white-space: nowrap; }
+.mode-classement .col-correcte { display: none; }
+label.ligne { margin: .3rem 0; }
+.enonce { font-size: 1.1rem; }
+.propositions-lecture .bonne { color: #1b6e32; }
