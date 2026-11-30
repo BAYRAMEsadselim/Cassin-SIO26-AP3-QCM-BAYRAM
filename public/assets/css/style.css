@@ -1,15 +1,132 @@
-body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; color: #222; }
-header { display: flex; gap: 1.5rem; align-items: center; padding: .75rem 1.5rem; background: #2563EB; }
-header a { color: #fff; margin-right: 1rem; }
-header form.inline { margin-left: auto; }
-main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #64748B; }
-label { display: block; margin: .75rem 0; }
-input[type=text], input[type=email], input[type=password] { display: block; width: 100%; padding: .4rem; border: 1px solid #64748B; border-radius: 4px; }
-.bouton, button { padding: .4rem .8rem; cursor: pointer; background: #2563EB; color: #fff; border: none; border-radius: 4px; }
-.flash { padding: .6rem .8rem; border-radius: 4px; }
-.flash.ok { background: #e3f6e8; color: #16A34A; border: 1px solid #16A34A; }
-.flash.erreur { background: #fde7e7; color: #DC2626; border: 1px solid #DC2626; }
-form.inline { display: inline; }
-.question { margin: 1rem 0; padding: 1rem; border: 1px solid #64748B; border-radius: 6px; }
+/* ==========================================================================
+   Plateforme QCM — feuille de style commune
+   Charte (docs/technique/architecture.md §1.1) : bleu #2563EB, gris #64748B,
+   vert #16A34A, rouge #DC2626. Mise en page reprise des maquettes.
+   ========================================================================== */
+
+:root {
+    --bleu: #2563EB;
+    --bleu-fonce: #1D4ED8;
+    --bleu-clair: #EFF4FF;
+    --gris: #64748B;          /* texte secondaire */
+    --gris-bord: #D7DCE3;
+    --gris-fond: #F5F6F8;
+    --encre: #16181D;
+    --menu: #16181D;
+    --vert: #16A34A;
+    --vert-texte: #15803D;
+    --vert-clair: #E8F6EC;
+    --rouge: #DC2626;
+    --rouge-clair: #FDECEC;
+    --orange-clair: #FFF6E5;
+    --orange-texte: #7A4300;
+    --rayon: 10px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--encre); background: var(--gris-fond); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.15rem; margin-bottom: .75rem; }
+a { color: var(--bleu); }
+a:hover { color: var(--bleu-fonce); }
+.discret { color: var(--gris); font-size: .9rem; margin: 0 0 .25rem; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Structure : menu latéral + contenu ---------- */
+.app { display: flex; flex-wrap: wrap; min-height: 100vh; }
+.menu { flex: 1 1 220px; max-width: 100%; background: var(--menu); padding: 1.5rem .9rem; display: flex; flex-direction: column; gap: .25rem; }
+.contenu { flex: 999 1 560px; min-width: 0; padding: 2rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.marque { display: flex; align-items: center; gap: .6rem; color: #fff; font-weight: 600; font-size: 1.05rem; text-decoration: none; padding: 0 .6rem 1.5rem; margin: 0; }
+.marque:hover { color: #fff; }
+.logo { width: 32px; height: 32px; border-radius: 8px; background: var(--bleu); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+.menu-titre { padding: .75rem .75rem .35rem; font-size: .72rem; color: #9AA1AD; text-transform: uppercase; letter-spacing: .06em; }
+.menu a:not(.marque), .menu-a-venir { padding: .6rem .75rem; border-radius: 8px; color: #C9CEDA; text-decoration: none; font-size: .9rem; }
+.menu a:not(.marque):hover { background: #262A33; color: #fff; }
+.menu a.actif { background: var(--bleu); color: #fff; font-weight: 600; }
+.menu-a-venir { color: #7C8390; cursor: default; }
+.menu-a-venir::after { content: " · à venir"; font-size: .75rem; }
+.menu-bas { margin-top: auto; border-top: 1px solid #2A2E37; padding-top: .75rem; display: flex; flex-direction: column; gap: .25rem; }
+.menu-bas .lien { color: #9AA1AD; padding: .6rem .75rem; text-align: left; }
+
+/* ---------- Blocs ---------- */
+.entete { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
+.carte { background: #fff; border: 1px solid #E3E6EB; border-radius: 14px; padding: 1.25rem; }
+.carte.sans-marge { padding: 0; overflow: hidden; }
+.colonnes { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+.colonne-large { flex: 999 1 480px; min-width: 0; }
+.colonne-etroite { flex: 1 1 280px; }
+.formulaire-etroit { max-width: 520px; }
+.fiche { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.5rem; margin: 0 0 1rem; }
+.fiche dt { color: var(--gris); }
+.fiche dd { margin: 0; font-weight: 600; }
+.page-erreur { max-width: 560px; margin: 15vh auto; padding: 0 1rem; text-align: center; }
+
+/* ---------- Formulaires ---------- */
+label { display: block; font-size: .85rem; font-weight: 600; margin: 1rem 0 .35rem; }
+input[type=text], input[type=email], input[type=password], input[type=search], input[type=number], input[type=date], select, textarea {
+    display: block; width: 100%; height: 42px; padding: 0 .75rem; border: 1px solid #CDD2DA; border-radius: 8px;
+    font: inherit; background: #fff; color: var(--encre);
+}
+textarea { height: auto; padding: .6rem .75rem; }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
+.boutons { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1.25rem; }
+.avertissement { margin: 1rem 0; padding: .6rem .75rem; border-radius: 8px; background: var(--orange-clair); color: var(--orange-texte); font-size: .85rem; }
+
+/* ---------- Boutons ---------- */
+.bouton, button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: 0 1rem;
+    border: 1px solid var(--bleu); border-radius: 8px; background: var(--bleu); color: #fff;
+    font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.bouton:hover, button:hover { background: var(--bleu-fonce); color: #fff; }
+.bouton.secondaire { background: #fff; color: var(--encre); border-color: #CDD2DA; font-weight: 500; }
+.bouton.secondaire:hover { background: var(--gris-fond); color: var(--encre); }
+.bouton.danger { background: #fff; color: var(--rouge); border-color: #F2C4C0; font-weight: 500; }
+.bouton.danger:hover { background: var(--rouge-clair); }
+.bouton.petit { min-height: 34px; padding: 0 .75rem; font-size: .85rem; }
+.bouton.large { width: 100%; min-height: 46px; margin-top: 1.25rem; }
+.bouton:disabled, button:disabled { background: var(--gris-fond); color: #8F96A3; border-color: #E3E6EB; cursor: not-allowed; }
+button.lien { background: none; border: 0; min-height: 0; font-weight: 400; cursor: pointer; }
+button.lien:hover { color: #fff; background: none; }
+
+/* ---------- Tableaux ---------- */
+.barre-filtres { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: 1rem; border-bottom: 1px solid #E3E6EB; }
+.barre-filtres input { flex: 1 1 220px; width: auto; }
+.tableau-defilant { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th { font-size: .75rem; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: .75rem 1rem; border-bottom: 1px solid #E3E6EB; }
+td { padding: .8rem 1rem; border-bottom: 1px solid #EEF0F3; font-size: .9rem; vertical-align: middle; }
+td.fort { font-weight: 600; }
+td.vide { text-align: center; color: var(--gris); padding: 2rem; }
+.droite { text-align: right; }
+.actions { white-space: nowrap; }
+.actions form { display: inline; }
+.pied-tableau { margin: 0; padding: .85rem 1rem; font-size: .85rem; color: var(--gris); }
+
+/* ---------- Badges et messages ---------- */
+.badge { display: inline-block; white-space: nowrap; padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--bleu-clair); color: var(--bleu-fonce); margin-right: .25rem; }
+.badge.verrou { background: #F1F2F5; color: #4A505C; }
+.badge.libre { background: var(--vert-clair); color: var(--vert-texte); }
+.flash { padding: .65rem .9rem; border-radius: 8px; margin: 0; }
+.flash p { margin: 0; }
+.flash.ok { background: var(--vert-clair); color: var(--vert-texte); border: 1px solid #B7E2C3; }
+.flash.erreur { background: var(--rouge-clair); color: #B91C1C; border: 1px solid #F5C2C2; }
+.question { margin: 1rem 0; padding: 1rem; border: 1px solid #E3E6EB; border-radius: 12px; background: #fff; }
+
+/* ---------- Page de connexion ---------- */
+.connexion { display: flex; flex-wrap: wrap; min-height: 100vh; }
+.connexion-presentation { flex: 1 1 380px; background: var(--menu); color: #fff; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; }
+.connexion-presentation .marque { padding: 0; }
+.connexion-presentation h1 { font-size: 2.6rem; max-width: 460px; }
+.connexion-presentation p { color: #C9CEDA; max-width: 460px; }
+.connexion-formulaire { flex: 999 1 440px; display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; background: #fff; }
+.connexion-formulaire form { width: 100%; max-width: 400px; }
+.connexion-formulaire h2 { font-size: 1.8rem; margin-bottom: .35rem; }
+.connexion-logo { height: 64px; margin-bottom: 1.5rem; }
+
+@media (max-width: 640px) {
+    .contenu { padding: 1.25rem 1rem; }
+    .connexion-presentation { padding: 2rem 1.5rem; }
+    .connexion-presentation h1 { font-size: 1.9rem; }
+}
