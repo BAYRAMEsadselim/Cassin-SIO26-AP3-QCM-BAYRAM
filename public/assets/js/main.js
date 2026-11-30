@@ -1,6 +1,16 @@
 import { ApiClient } from './ApiClient.js';
 import { QuizPlayer } from './QuizPlayer.js';
 
+// Confirmation avant une action irréversible :
+// <form data-confirm="Supprimer cette matière ?"> demande confirmation avant l'envoi.
+document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+        }
+    });
+});
+
 // Une page qui contient <div id="quiz" data-tentative="12" data-questions='[...]'> lance le lecteur de QCM.
 const quiz = document.getElementById('quiz');
 if (quiz) {

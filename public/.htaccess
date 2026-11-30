@@ -1,1 +1,13 @@
+# Réécriture d'URL : toute requête qui ne vise pas un fichier existant (CSS, JS, image)
+# est envoyée à index.php, qui choisit le contrôleur grâce au routeur.
+# Nécessite le module Apache : sudo a2enmod rewrite && sudo service apache2 restart
+# et « AllowOverride All » pour ce dossier dans la configuration Apache.
 
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

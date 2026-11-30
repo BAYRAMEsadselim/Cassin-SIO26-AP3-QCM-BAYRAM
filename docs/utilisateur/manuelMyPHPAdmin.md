@@ -136,18 +136,22 @@ sudo mariadb qcm_db -e "SHOW TABLES;"
 
 ## 7. Configurer la connexion dans le code PHP
 
-Chaque PC a ses propres identifiants. Adapter le fichier de configuration du projet (nom de la base, utilisateur, mot de passe) :
+Chaque PC a ses propres identifiants. Ils ne sont pas écrits dans le code mais dans un fichier `.env` à la racine du projet, lu par `config/database.php` :
 
-```php
-$pdo = new PDO(
-    'mysql:host=127.0.0.1;dbname=qcm_db;charset=utf8mb4',
-    'root',          // ou qcm_user sous Linux/WSL
-    '',              // mot de passe (vide par défaut sous XAMPP)
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-);
+```bash
+cp env.example .env
 ```
 
-> Ne jamais publier ses vrais mots de passe sur Git. Utiliser un fichier `config.example.php` versionné et un `config.php` local listé dans `.gitignore`.
+Puis renseigner dans `.env` :
+
+```
+DB_HOST=127.0.0.1
+DB_NAME=qcm_db
+DB_USER=qcm_user      # ou root sous XAMPP
+DB_PASSWORD=          # vide par défaut sous XAMPP
+```
+
+> Le fichier `.env` est listé dans `.gitignore` : il n'est jamais publié sur Git. Seul `env.example` (sans mot de passe) est versionné.
 
 ---
 

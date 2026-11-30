@@ -12,7 +12,7 @@ Application web PHP (MVC) permettant aux formateurs de configurer des QCM et d'�
 
 ## Organisation Git
 - `main` : version stable, référence pour l'évaluation
-- `develop` : intégration des fonctionnalités
+- `developV2` : intégration et tests des fonctionnalités (les `feature/...` y sont fusionnées avant `main`)
 - `feature/...` : une branche par fonctionnalité
 
 ## Démarrage rapide (WSL Ubuntu)
@@ -21,13 +21,29 @@ Détails dans [docs/technique/installations.md](docs/technique/installations.md)
 
 ```bash
 sudo service mariadb start
-sudo mariadb < database/schema.sql
+sudo mariadb < database/create_database.sql
 sudo mariadb < database/seed.sql
-cp config/database.php config/database.local.php   # puis renseigner utilisateur et mot de passe
+cp env.example .env          # puis renseigner DB_USER et DB_PASSWORD
 php -S localhost:8000 -t public
 ```
 
-Compte de départ (développement uniquement) : `admin@example.test` / `admin123`.
+Puis ouvrir http://localhost:8000.
+
+Comptes de départ (développement uniquement, mot de passe `admin123`) :
+`admin@example.test` (administrateur), `formateur@example.test` (formateur), `eleve@example.test` (élève).
+
+## État d'avancement
+
+| Fonctionnalité | État |
+|---|---|
+| Connexion / déconnexion, rôles, protection CSRF | fait |
+| Administration des matières (CRUD + verrouillage des matières affectées) | fait |
+| Comptes, classes, mots clefs (administrateur) | à faire |
+| Banque de questions (formateur / administrateur) | à faire |
+| Configuration d'un QCM et tirage aléatoire des questions | à faire |
+| Passage d'un QCM et résultats (étudiant) | à faire |
+
+Le CRUD des matières (`MatiereController`, `Models/Matiere.php`, `Views/admin/matieres/`) sert de modèle pour les CRUD suivants.
 
 ## Tests
 

@@ -4,6 +4,10 @@
 !/storage/logs/.gitkeep
 /storage/cache/*
 !/storage/cache/.gitkeep
+/uploads/images/*
+!/uploads/images/.gitkeep
+/uploads/documents/*
+!/uploads/documents/.gitkeep
 .env
 *.log
 .DS_Store
