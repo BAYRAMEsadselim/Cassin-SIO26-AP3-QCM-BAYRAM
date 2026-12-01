@@ -1,22 +1,14 @@
 <?php
-// Charge les variables depuis le fichier .env (à la racine du projet)
-$envPath = __DIR__ . '/../.env';
-if (file_exists($envPath)) {
-    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (str_starts_with(trim($line), '#')) {
-            continue;
-        }
-        [$key, $value] = array_map('trim', explode('=', $line, 2));
-        $_ENV[$key] = $value;
-        putenv("$key=$value");
-    }
-}
+declare(strict_types=1);
 
+/**
+ * Paramètres de connexion à la base MariaDB, lus dans le fichier .env.
+ * Ne jamais écrire de mot de passe ici : ce fichier est versionné.
+ */
 return [
-    'host'     => $_ENV['DB_HOST'] ?? 'localhost',
-    'dbname'   => $_ENV['DB_NAME'] ?? '',
-    'user'     => $_ENV['DB_USER'] ?? '',
-    'password' => $_ENV['DB_PASSWORD'] ?? '',
-    'charset'  => $_ENV['DB_CHARSET'] ?? 'utf8mb4',
+    'host'    => env('DB_HOST', 'localhost'),
+    'name'    => env('DB_NAME', 'qcm_db'),
+    'user'    => env('DB_USER', 'qcm_user'),
+    'pass'    => env('DB_PASSWORD'),
+    'charset' => env('DB_CHARSET', 'utf8mb4'),
 ];

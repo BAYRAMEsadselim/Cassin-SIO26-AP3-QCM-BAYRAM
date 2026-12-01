@@ -1,1 +1,44 @@
+---
+title: Rapport d'utilisation de l'IA
+author: LE Raphaël, BAYRAM Esadselim, MEYER Mattéo
+subject: Documentation technique
+---
+# Rapport d'utilisation de l'IA
 
+**Date de création** : 30/11/2026
+
+> Ce rapport trace chaque utilisation d'un outil d'IA sur le projet : ce qui a été demandé,
+> ce qui a été produit, et comment l'équipe l'a vérifié. Compléter une entrée par session.
+
+## Session du 30/11/2026 — Claude (Anthropic)
+
+### Instructions données
+1. Réaliser les maquettes de la plateforme à partir du sujet (espaces administrateur, formateur, étudiant).
+2. À partir de l'arborescence MVC imposée et des fichiers existants du dépôt (`composer.json`, `create_database.sql`, `seed.sql`…),
+   rendre le socle fonctionnel et réaliser un CRUD complet (Matières) servant de modèle.
+
+### Problèmes relevés par l'IA dans le code existant
+| Problème | Correction |
+|---|---|
+| `public/index.php` chargeait `vendor/autoload.php` sans repli (erreur fatale sans `composer install`) | Chargeur PSR-4 de secours dans `index.php` |
+| Le routeur attendait `add(méthode, chemin, classe, action)` mais `index.php` appelait `get(chemin, [objet, méthode])` | `index.php` réécrit, ajout de `get()` / `post()` |
+| `Utilisateur` appelait `Database::getInstance()`, méthode inexistante (`pdo()`) | Appel corrigé |
+| Classes utilisées mais absentes ou vides : `Controller`, `Auth`, `Csrf`, `Permission`, `Authorization` | Classes écrites |
+| `seed.sql` ciblait la base `qcm_platform` et des tables `utilisateur` / `matiere` inexistantes | Réécrit selon `create_database.sql` (`qcm_db`, MLD du professeur) |
+| Noms de rôles incohérents (`admin` / `administrateur`) | Constantes `Auth::ADMIN`, `FORMATEUR`, `ELEVE` |
+| `config/config.php` et `config/database.php` vides alors que la doc prévoit un `.env` | Lecture du `.env` |
+| `.htaccess` vide (pas de réécriture d'URL) | Règles de réécriture vers `index.php` |
+
+### Fichiers produits ou modifiés
+Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branche `feature/socle-mvc`, créée depuis `developV2` (liste complète : `git show --stat`).
+
+### Vérifications effectuées
+- `php -l` sur tous les fichiers PHP.
+- `php tests/run.php` : 17 tests (session, permissions, routeur, CSRF, contrôles de saisie).
+- Essai de bout en bout avec le serveur PHP intégré : connexion, mauvais mot de passe, POST sans jeton (419),
+  création / modification / suppression d'une matière, refus sur une matière affectée, accès refusé (403) pour formateur et élève,
+  échappement d'une saisie `<script>`.
+- Limite : cet essai a été fait sur une copie SQLite du schéma, pas sur MariaDB. **À refaire par l'équipe sur MariaDB (WSL).**
+
+### Analyse de l'équipe
+*(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

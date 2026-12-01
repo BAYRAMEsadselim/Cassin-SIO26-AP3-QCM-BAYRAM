@@ -11,7 +11,7 @@ footer: ${title} - ${author} - Page ${pageNo} / ${totalPages}
 ------
 
 **Date de création** : 19/11/2026
-**Date de modification** : 23/11/2026
+**Date de modification** : 30/11/2026
 **Sommaire :**
 
 > [TOC]
@@ -72,6 +72,39 @@ cd Cassin-SIO26-AP3-QCM-BAYRAM
 composer install
 ```
 
+Configuration, base de données et lancement :
+
+```bash
+cp env.example .env              # puis renseigner DB_PASSWORD (mot de passe de qcm_user)
+sudo mariadb < database/create_database.sql
+sudo mariadb < database/seed.sql # comptes de test, mot de passe admin123
+
+# Lancement rapide avec le serveur intégré de PHP :
+php -S localhost:8000 -t public  # puis ouvrir http://localhost:8000
+```
+
+> `composer install` génère `vendor/autoload.php`. Sans Composer, `public/index.php` charge
+> lui-même les classes `App\...` depuis `app/` : l'application fonctionne aussi.
+
+Avec Apache, le site peut être servi depuis le sous-dossier (`http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/public`) :
+le routeur détecte ce préfixe tout seul. Il faut activer la réécriture d'URL utilisée par `public/.htaccess` :
+
+```bash
+sudo a2enmod rewrite
+# dans /etc/apache2/apache2.conf, bloc <Directory /var/www/> : AllowOverride All
+sudo service apache2 restart
+```
+
+Comptes de test créés par `seed.sql` (développement uniquement) :
+
+| E-mail | Rôle | Mot de passe |
+|---|---|---|
+| `admin@example.test` | administrateur | `admin123` |
+| `formateur@example.test` | formateur | `admin123` |
+| `eleve@example.test` | élève | `admin123` |
+
+Tests unitaires : `php tests/run.php` (ou `composer test`).
+
 ## 3. Procédure de déploiement vers l'environnement de tests
 
 ```bash
@@ -79,12 +112,12 @@ composer install
 cd /var/www/html
 git clone git@github.com:BAYRAMEsadselim/Cassin-SIO26-AP3-QCM-BAYRAM.git
 cd Cassin-SIO26-AP3-QCM-BAYRAM
-git checkout develop        # branche d'intégration, pas main
+git checkout developV2      # branche d'intégration et de tests, pas main
 composer install
 cp env.example .env         # puis renseigner les identifiants propres à cet environnement
 ```
 
-Mettre à jour `.env` avec les identifiants de la base de données de l'environnement de tests, puis recréer la base avec le script SQL du projet (à constituer en Phase 4).
+Mettre à jour `.env` avec les identifiants de la base de données de l'environnement de tests, puis créer la base avec `database/create_database.sql` (et `database/seed.sql` uniquement pour des données de test). Mettre `APP_DEBUG=false` hors développement.
 
 ## 4. Éléments spécifiques de configuration
 
