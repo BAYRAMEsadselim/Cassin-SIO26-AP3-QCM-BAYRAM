@@ -43,6 +43,7 @@ base_path(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])));
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Controllers\MatiereController;
+use App\Controllers\MotClefController;
 use App\Controllers\UserController;
 use App\Core\Router;
 use App\Middleware\AuthMiddleware;
@@ -69,5 +70,13 @@ $router->post('/admin/matieres', MatiereController::class, 'store', $admMatieres
 $router->get('/admin/matieres/{id}/modifier', MatiereController::class, 'edit', $admMatieres);
 $router->post('/admin/matieres/{id}', MatiereController::class, 'update', $admMatieres);
 $router->post('/admin/matieres/{id}/supprimer', MatiereController::class, 'destroy', $admMatieres);
+
+// Administration : mots clefs thématiques (CRUD)
+$admMotsClefs = [$connecte, new AuthorizationMiddleware(Permission::GERER_MOTS_CLEFS)];
+$router->get('/admin/mots-clefs', MotClefController::class, 'index', $admMotsClefs);
+$router->post('/admin/mots-clefs', MotClefController::class, 'store', $admMotsClefs);
+$router->get('/admin/mots-clefs/{id}/modifier', MotClefController::class, 'edit', $admMotsClefs);
+$router->post('/admin/mots-clefs/{id}', MotClefController::class, 'update', $admMotsClefs);
+$router->post('/admin/mots-clefs/{id}/supprimer', MotClefController::class, 'destroy', $admMotsClefs);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

@@ -37,12 +37,12 @@ subject: Documentation technique
 - **Mots de passe** : `password_hash()` / `password_verify()`, jamais stockés en clair.
 - **Règles de verrouillage** (matière, mot clef ou question déjà affecté) : vérifiées côté serveur, pas seulement en grisant un bouton.
 
-## 4. Ajouter un CRUD (exemple : mots clefs)
+## 4. Ajouter un CRUD (exemple : classes)
 
-1. Modèle `app/Models/MotClef.php` sur le modèle de `Matiere.php` (`all`, `find`, `create`, `update`, `delete`, `valider`).
-2. Contrôleur `app/Controllers/MotClefController.php` sur le modèle de `MatiereController.php`.
-3. Vues `app/Views/admin/mots-clefs/index.php` et `edit.php`.
-4. Routes dans `public/index.php` avec la permission `GERER_MOTS_CLEFS`.
+1. Modèle `app/Models/Classe.php` sur le modèle de `Matiere.php` ou `MotClef.php` (`all`, `find`, `create`, `update`, `delete`, `valider`).
+2. Contrôleur `app/Controllers/ClasseController.php` sur le modèle de `MatiereController.php`.
+3. Vues `app/Views/admin/classes/index.php` et `edit.php`.
+4. Routes dans `public/index.php` avec la permission `GERER_CLASSES`.
 5. Lien dans le menu (`app/Views/layout.php`) et tests dans `tests/`.
 
 ## 5. Commits

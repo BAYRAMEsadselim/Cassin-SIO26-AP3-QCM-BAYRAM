@@ -114,6 +114,24 @@ td.vide { text-align: center; color: var(--gris); padding: 2rem; }
 .flash.erreur { background: var(--rouge-clair); color: #B91C1C; border: 1px solid #F5C2C2; }
 .question { margin: 1rem 0; padding: 1rem; border: 1px solid #E3E6EB; border-radius: 12px; background: #fff; }
 
+/* ---------- Cartes en grille (mots clefs) ---------- */
+.ligne-formulaire { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+.ligne-formulaire .champ { flex: 1 1 260px; }
+.ligne-formulaire label { margin-top: 0; }
+.barre-info { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
+.barre-info .discret { margin: 0; }
+.recherche { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.recherche input { width: 240px; }
+.grille-cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.carte-mot { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; }
+.carte-mot .discret { margin: 0; }
+.carte-mot-haut { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.carte-mot .actions { display: flex; gap: .5rem; margin-top: auto; }
+.carte-mot .actions form, .carte-mot .actions a { flex: 1; }
+.carte-mot .actions button { width: 100%; }
+.badge.grand { font-size: .85rem; padding: .3rem .75rem; }
+.carte.vide { text-align: center; color: var(--gris); }
+
 /* ---------- Page de connexion ---------- */
 .connexion { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .connexion-presentation { flex: 1 1 380px; background: var(--menu); color: #fff; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; }

@@ -58,3 +58,19 @@ INSERT INTO MotsClefs (IdMotClef, libelle) VALUES
     (2, 'Héritage'),
     (3, 'MVC'),
     (4, 'SQL');
+
+-- Une question d'exemple qualifiée par « POO » et « Héritage » :
+-- ces deux mots clefs sont donc verrouillés, « MVC » et « SQL » restent libres.
+INSERT INTO Questions (idQuestion, titreQuestion, commentaire, idFormateur, IdTypeQuestion) VALUES
+    (1, 'Quel mot clé PHP permet à une classe d''hériter d''une autre ?',
+        'implements sert aux interfaces, use aux traits.', 2, 1);
+
+INSERT INTO ReponsesPossibles (libelle, estCorrect, rangReponse, idQuestion) VALUES
+    ('extends',    TRUE,  NULL, 1),
+    ('implements', FALSE, NULL, 1),
+    ('inherits',   FALSE, NULL, 1),
+    ('use',        FALSE, NULL, 1);
+
+INSERT INTO Qualifications (idQuestion, IdMotClef) VALUES
+    (1, 1),
+    (1, 2);
