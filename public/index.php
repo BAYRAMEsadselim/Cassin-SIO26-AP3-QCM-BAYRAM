@@ -41,6 +41,7 @@ base_path(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])));
 
 // --- Routes ---
 use App\Controllers\AuthController;
+use App\Controllers\ClasseController;
 use App\Controllers\CompteController;
 use App\Controllers\HomeController;
 use App\Controllers\MatiereController;
@@ -80,6 +81,18 @@ $router->post('/admin/comptes', CompteController::class, 'store', $admComptes);
 $router->get('/admin/comptes/{id}/modifier', CompteController::class, 'edit', $admComptes);
 $router->post('/admin/comptes/{id}', CompteController::class, 'update', $admComptes);
 $router->post('/admin/comptes/{id}/supprimer', CompteController::class, 'destroy', $admComptes);
+
+// Administration : classes, avec leurs étudiants et leurs matières/formateurs
+$admClasses = [$connecte, new AuthorizationMiddleware(Permission::GERER_CLASSES)];
+$router->get('/admin/classes', ClasseController::class, 'index', $admClasses);
+$router->post('/admin/classes', ClasseController::class, 'store', $admClasses);
+$router->get('/admin/classes/{id}', ClasseController::class, 'show', $admClasses);
+$router->post('/admin/classes/{id}', ClasseController::class, 'update', $admClasses);
+$router->post('/admin/classes/{id}/supprimer', ClasseController::class, 'destroy', $admClasses);
+$router->post('/admin/classes/{id}/etudiants', ClasseController::class, 'inscrire', $admClasses);
+$router->post('/admin/classes/{id}/etudiants/{idEleve}/retirer', ClasseController::class, 'desinscrire', $admClasses);
+$router->post('/admin/classes/{id}/enseignements', ClasseController::class, 'ajouterEnseignement', $admClasses);
+$router->post('/admin/classes/{id}/enseignements/{idEnseignement}/retirer', ClasseController::class, 'retirerEnseignement', $admClasses);
 
 // Administration : mots clefs thématiques (CRUD)
 $admMotsClefs = [$connecte, new AuthorizationMiddleware(Permission::GERER_MOTS_CLEFS)];

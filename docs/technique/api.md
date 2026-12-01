@@ -29,6 +29,15 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 | GET | `/admin/comptes/{id}/modifier` | `CompteController::edit` | `GERER_COMPTES` | Formulaire de modification |
 | POST | `/admin/comptes/{id}` | `CompteController::update` | `GERER_COMPTES` | Modification (mot de passe vide = inchangé) |
 | POST | `/admin/comptes/{id}/supprimer` | `CompteController::destroy` | `GERER_COMPTES` | Suppression (refusée pour son propre compte ou un compte qui a des questions, des copies ou des classes) |
+| GET | `/admin/classes` | `ClasseController::index` | `GERER_CLASSES` | Liste (filtre `?annee=2026`) + formulaire de création |
+| POST | `/admin/classes` | `ClasseController::store` | `GERER_CLASSES` | Création (nom unique pour une même année) |
+| GET | `/admin/classes/{id}` | `ClasseController::show` | `GERER_CLASSES` | Fiche : nom, année, étudiants, matières et formateurs |
+| POST | `/admin/classes/{id}` | `ClasseController::update` | `GERER_CLASSES` | Renommer / changer d'année |
+| POST | `/admin/classes/{id}/supprimer` | `ClasseController::destroy` | `GERER_CLASSES` | Suppression (refusée si un QCM a été programmé pour la classe) |
+| POST | `/admin/classes/{id}/etudiants` | `ClasseController::inscrire` | `GERER_CLASSES` | Inscrire des étudiants (champ `eleves[]`) |
+| POST | `/admin/classes/{id}/etudiants/{idEleve}/retirer` | `ClasseController::desinscrire` | `GERER_CLASSES` | Retirer un étudiant (refusé s'il a une copie dans la classe) |
+| POST | `/admin/classes/{id}/enseignements` | `ClasseController::ajouterEnseignement` | `GERER_CLASSES` | Ajouter une matière et son formateur (champ `association` = `idMatiere-idFormateur`) |
+| POST | `/admin/classes/{id}/enseignements/{idEnseignement}/retirer` | `ClasseController::retirerEnseignement` | `GERER_CLASSES` | Retirer une matière (refusé si un QCM l'utilise) |
 | GET | `/admin/mots-clefs` | `MotClefController::index` | `GERER_MOTS_CLEFS` | Liste (recherche : `?q=`) + formulaire d'ajout |
 | POST | `/admin/mots-clefs` | `MotClefController::store` | `GERER_MOTS_CLEFS` | Création |
 | GET | `/admin/mots-clefs/{id}/modifier` | `MotClefController::edit` | `GERER_MOTS_CLEFS` | Formulaire de modification |
@@ -41,7 +50,7 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 |---|---|
 | 302 | Redirection (après un enregistrement, ou vers `/connexion` si l'utilisateur n'est pas connecté) |
 | 403 | Utilisateur connecté sans la permission requise |
-| 404 | Route ou enregistrement inexistant (un paramètre `{id}` non numérique donne aussi 404) |
+| 404 | Route ou enregistrement inexistant (un paramètre `{id}`, `{idEleve}`… non numérique donne aussi 404) |
 | 419 | Jeton CSRF absent ou invalide |
 
 ## Permissions par rôle (`app/Security/Permission.php`)
