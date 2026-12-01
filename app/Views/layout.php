@@ -31,7 +31,9 @@ $actif = fn(string $lien): string => str_starts_with($chemin, url($lien)) ? ' cl
         <?php if (Authorization::peut(Permission::GERER_MATIERES)): ?>
             <span class="menu-titre">Administration</span>
             <a href="<?= e(url('/admin/matieres')) ?>"<?= $actif('/admin/matieres') ?>>Matières</a>
-            <span class="menu-a-venir">Comptes</span>
+            <?php if (Authorization::peut(Permission::GERER_COMPTES)): ?>
+                <a href="<?= e(url('/admin/comptes')) ?>"<?= $actif('/admin/comptes') ?>>Comptes</a>
+            <?php endif; ?>
             <span class="menu-a-venir">Classes</span>
             <?php if (Authorization::peut(Permission::GERER_MOTS_CLEFS)): ?>
                 <a href="<?= e(url('/admin/mots-clefs')) ?>"<?= $actif('/admin/mots-clefs') ?>>Mots clefs</a>

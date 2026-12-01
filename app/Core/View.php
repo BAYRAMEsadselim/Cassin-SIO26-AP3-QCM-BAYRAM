@@ -31,9 +31,19 @@ final class View
         if (!is_file($fichier)) {
             throw new \RuntimeException("Vue introuvable : $vue");
         }
-        extract($donnees, EXTR_SKIP);
+        // La vue s'exécute dans une fonction à part : seules les données passées y sont visibles,
+        // et une clé peut porter n'importe quel nom (même « donnees » ou « vue »).
+        $afficher = static function (string $__fichier, array $__donnees): void {
+            extract($__donnees, EXTR_SKIP);
+            require $__fichier;
+        };
         ob_start();
-        require $fichier;
+        try {
+            $afficher($fichier, $donnees);
+        } catch (\Throwable $e) {
+            ob_end_clean();
+            throw $e;
+        }
         return (string) ob_get_clean();
     }
 }
