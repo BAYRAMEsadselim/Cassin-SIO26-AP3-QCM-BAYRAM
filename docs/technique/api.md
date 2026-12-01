@@ -23,6 +23,11 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 | GET | `/admin/matieres/{id}/modifier` | `MatiereController::edit` | `GERER_MATIERES` | Formulaire de modification |
 | POST | `/admin/matieres/{id}` | `MatiereController::update` | `GERER_MATIERES` | Modification (refusée si la matière est affectée) |
 | POST | `/admin/matieres/{id}/supprimer` | `MatiereController::destroy` | `GERER_MATIERES` | Suppression (refusée si la matière est affectée) |
+| GET | `/admin/mots-clefs` | `MotClefController::index` | `GERER_MOTS_CLEFS` | Liste (recherche : `?q=`) + formulaire d'ajout |
+| POST | `/admin/mots-clefs` | `MotClefController::store` | `GERER_MOTS_CLEFS` | Création |
+| GET | `/admin/mots-clefs/{id}/modifier` | `MotClefController::edit` | `GERER_MOTS_CLEFS` | Formulaire de modification |
+| POST | `/admin/mots-clefs/{id}` | `MotClefController::update` | `GERER_MOTS_CLEFS` | Modification (refusée si le mot clef est utilisé) |
+| POST | `/admin/mots-clefs/{id}/supprimer` | `MotClefController::destroy` | `GERER_MOTS_CLEFS` | Suppression (refusée si le mot clef est utilisé) |
 
 ## Codes de réponse
 

@@ -40,5 +40,13 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
   échappement d'une saisie `<script>`.
 - Limite : cet essai a été fait sur une copie SQLite du schéma, pas sur MariaDB. **À refaire par l'équipe sur MariaDB (WSL).**
 
+### Session du 01/12/2026 : CRUD des mots clefs (issue #23)
+- Instruction : « on peut passer au CRUD des mots clefs ».
+- Produit : `Models/MotClef.php`, `Controllers/MotClefController.php`, vues `admin/mots-clefs/`, routes, lien du menu,
+  5 tests (`tests/MotClefTest.php`), une question d'exemple dans `seed.sql` pour avoir des mots clefs verrouillés.
+- Règle appliquée : un mot clef qualifiant une question (`Qualifications`) ou ciblé par un QCM (`Cibles`) ne peut être ni modifié ni supprimé.
+- Vérifié : 22 tests, essai complet sur copie SQLite (création, doublon, virgule refusée, refus sur mot clef verrouillé, 419 sans jeton, 403 pour un formateur).
+  **À vérifier par l'équipe sur MariaDB.**
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*
