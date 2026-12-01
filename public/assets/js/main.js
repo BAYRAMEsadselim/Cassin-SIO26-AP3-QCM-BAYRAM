@@ -17,3 +17,15 @@ if (quiz) {
     const questions = JSON.parse(quiz.dataset.questions);
     new QuizPlayer(quiz, questions, new ApiClient(), Number(quiz.dataset.tentative)).start();
 }
+
+// Affiche un bloc seulement si une case est cochée :
+// <fieldset data-visible-si="role-formateur"> n'est visible que si #role-formateur est coché.
+document.querySelectorAll('[data-visible-si]').forEach((bloc) => {
+    const caseACocher = document.getElementById(bloc.dataset.visibleSi);
+    if (!caseACocher) {
+        return;
+    }
+    const maj = () => { bloc.hidden = !caseACocher.checked; };
+    caseACocher.addEventListener('change', maj);
+    maj();
+});

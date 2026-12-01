@@ -41,6 +41,7 @@ base_path(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])));
 
 // --- Routes ---
 use App\Controllers\AuthController;
+use App\Controllers\CompteController;
 use App\Controllers\HomeController;
 use App\Controllers\MatiereController;
 use App\Controllers\MotClefController;
@@ -70,6 +71,15 @@ $router->post('/admin/matieres', MatiereController::class, 'store', $admMatieres
 $router->get('/admin/matieres/{id}/modifier', MatiereController::class, 'edit', $admMatieres);
 $router->post('/admin/matieres/{id}', MatiereController::class, 'update', $admMatieres);
 $router->post('/admin/matieres/{id}/supprimer', MatiereController::class, 'destroy', $admMatieres);
+
+// Administration : comptes utilisateurs (CRUD)
+$admComptes = [$connecte, new AuthorizationMiddleware(Permission::GERER_COMPTES)];
+$router->get('/admin/comptes', CompteController::class, 'index', $admComptes);
+$router->get('/admin/comptes/nouveau', CompteController::class, 'create', $admComptes);
+$router->post('/admin/comptes', CompteController::class, 'store', $admComptes);
+$router->get('/admin/comptes/{id}/modifier', CompteController::class, 'edit', $admComptes);
+$router->post('/admin/comptes/{id}', CompteController::class, 'update', $admComptes);
+$router->post('/admin/comptes/{id}/supprimer', CompteController::class, 'destroy', $admComptes);
 
 // Administration : mots clefs thématiques (CRUD)
 $admMotsClefs = [$connecte, new AuthorizationMiddleware(Permission::GERER_MOTS_CLEFS)];

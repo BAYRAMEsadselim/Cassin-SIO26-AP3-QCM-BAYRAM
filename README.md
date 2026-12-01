@@ -39,7 +39,8 @@ Comptes de départ (développement uniquement, mot de passe `admin123`) :
 | Connexion / déconnexion, rôles, protection CSRF | fait |
 | Administration des matières (CRUD + verrouillage des matières affectées) | fait |
 | Administration des mots clefs (CRUD + verrouillage des mots clefs utilisés) | fait |
-| Comptes, classes (administrateur) | à faire |
+| Administration des comptes (CRUD, rôles, matières des formateurs) | fait |
+| Classes (administrateur) | à faire |
 | Banque de questions (formateur / administrateur) | à faire |
 | Configuration d'un QCM et tirage aléatoire des questions | à faire |
 | Passage d'un QCM et résultats (étudiant) | à faire |

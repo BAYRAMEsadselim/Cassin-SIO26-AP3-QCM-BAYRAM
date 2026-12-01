@@ -48,5 +48,18 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
 - Vérifié : 22 tests, essai complet sur copie SQLite (création, doublon, virgule refusée, refus sur mot clef verrouillé, 419 sans jeton, 403 pour un formateur).
   **À vérifier par l'équipe sur MariaDB.**
 
+### Session du 01/12/2026 : CRUD des comptes (issue #20)
+- Instruction : « faire les comptes ».
+- Produit : `Models/Utilisateur.php` complété, `Controllers/CompteController.php`, vues `admin/comptes/` (liste + formulaire commun),
+  routes, lien du menu, 6 tests (`tests/CompteTest.php`).
+- Règles appliquées :
+  - mot de passe haché (`password_hash`), 8 caractères minimum, confirmation ; vide en modification = inchangé ;
+  - un étudiant n'a que ce rôle ; un formateur peut aussi être administrateur ;
+  - associer une matière à un formateur crée une ligne `Enseignements` sans classe, ce qui verrouille la matière ;
+  - un administrateur ne peut ni se supprimer ni retirer son propre rôle Administrateur ;
+  - un compte qui a des questions, des copies ou des classes ne peut pas être supprimé (ni perdre le rôle concerné).
+- Bogue trouvé et corrigé pendant la vérification : `View` ignorait une donnée nommée `donnees` (même nom que sa variable interne).
+- Vérifié : 28 tests, essai complet sur copie SQLite, captures d'écran des pages. **À vérifier par l'équipe sur MariaDB.**
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

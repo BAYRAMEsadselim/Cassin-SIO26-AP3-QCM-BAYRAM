@@ -23,6 +23,12 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 | GET | `/admin/matieres/{id}/modifier` | `MatiereController::edit` | `GERER_MATIERES` | Formulaire de modification |
 | POST | `/admin/matieres/{id}` | `MatiereController::update` | `GERER_MATIERES` | Modification (refusée si la matière est affectée) |
 | POST | `/admin/matieres/{id}/supprimer` | `MatiereController::destroy` | `GERER_MATIERES` | Suppression (refusée si la matière est affectée) |
+| GET | `/admin/comptes` | `CompteController::index` | `GERER_COMPTES` | Liste (filtre `?role=formateur\|eleve\|administrateur`, recherche `?q=`) |
+| GET | `/admin/comptes/nouveau` | `CompteController::create` | `GERER_COMPTES` | Formulaire de création |
+| POST | `/admin/comptes` | `CompteController::store` | `GERER_COMPTES` | Création (mot de passe haché, rôles, matières du formateur) |
+| GET | `/admin/comptes/{id}/modifier` | `CompteController::edit` | `GERER_COMPTES` | Formulaire de modification |
+| POST | `/admin/comptes/{id}` | `CompteController::update` | `GERER_COMPTES` | Modification (mot de passe vide = inchangé) |
+| POST | `/admin/comptes/{id}/supprimer` | `CompteController::destroy` | `GERER_COMPTES` | Suppression (refusée pour son propre compte ou un compte qui a des questions, des copies ou des classes) |
 | GET | `/admin/mots-clefs` | `MotClefController::index` | `GERER_MOTS_CLEFS` | Liste (recherche : `?q=`) + formulaire d'ajout |
 | POST | `/admin/mots-clefs` | `MotClefController::store` | `GERER_MOTS_CLEFS` | Création |
 | GET | `/admin/mots-clefs/{id}/modifier` | `MotClefController::edit` | `GERER_MOTS_CLEFS` | Formulaire de modification |
@@ -35,7 +41,7 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 |---|---|
 | 302 | Redirection (après un enregistrement, ou vers `/connexion` si l'utilisateur n'est pas connecté) |
 | 403 | Utilisateur connecté sans la permission requise |
-| 404 | Route ou enregistrement inexistant |
+| 404 | Route ou enregistrement inexistant (un paramètre `{id}` non numérique donne aussi 404) |
 | 419 | Jeton CSRF absent ou invalide |
 
 ## Permissions par rôle (`app/Security/Permission.php`)
