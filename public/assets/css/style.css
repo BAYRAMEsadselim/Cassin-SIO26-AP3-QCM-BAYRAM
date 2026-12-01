@@ -151,6 +151,19 @@ label.case input { width: 18px; height: 18px; }
 .aide { color: var(--gris); font-size: .82rem; margin: .6rem 0 0; }
 [hidden] { display: none !important; }
 
+/* ---------- Classes : fiche ---------- */
+.colonne-moitie { flex: 1 1 380px; min-width: 0; }
+.titre-carte { padding: 1rem 1.25rem; border-bottom: 1px solid #E3E6EB; }
+.titre-carte h2 { margin: 0; }
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1.25rem; border-bottom: 1px solid #EEF0F3; }
+.liste li.vide { color: var(--gris); justify-content: center; padding: 1.5rem; }
+.liste-texte { min-width: 0; overflow-wrap: anywhere; }
+.pied-carte { padding: .25rem 1.25rem 1.25rem; }
+.select-multiple { height: auto; padding: .35rem; }
+.select-auto { width: auto; min-width: 200px; }
+.ligne-formulaire .champ-court { flex: 0 1 180px; }
+
 /* ---------- Page de connexion ---------- */
 .connexion { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .connexion-presentation { flex: 1 1 380px; background: var(--menu); color: #fff; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; }

@@ -61,5 +61,17 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
 - Bogue trouvé et corrigé pendant la vérification : `View` ignorait une donnée nommée `donnees` (même nom que sa variable interne).
 - Vérifié : 28 tests, essai complet sur copie SQLite, captures d'écran des pages. **À vérifier par l'équipe sur MariaDB.**
 
+### Session du 01/12/2026 : CRUD des classes (issue #22)
+- Instruction : « on peut passer aux classes ».
+- Produit : `Models/Classe.php`, `Controllers/ClasseController.php`, vues `admin/classes/` (liste + fiche), 9 routes,
+  lien du menu, 5 tests (`tests/ClasseTest.php`).
+- Règles appliquées :
+  - une classe = un nom + une année de rentrée (2026 = 2026-2027), nom unique pour une même année ;
+  - un étudiant n'est inscrit que dans une classe par année ;
+  - une matière n'a qu'un formateur par classe, choisi parmi ceux qui ont la matière dans leur fiche (CRUD des comptes) ;
+  - ce qui a servi à un QCM n'est jamais retiré : étudiant ayant rendu une copie, matière évaluée, classe avec des QCM.
+- Erreurs relevées pendant la vérification : trois messages trompeurs ou mal accordés (corrigés) ; une erreur dans mon propre script de test (adresses incomplètes), corrigée avant de conclure.
+- Vérifié : 33 tests, essai complet sur copie SQLite avec un QCM et une copie ajoutés, captures d'écran. **À vérifier par l'équipe sur MariaDB.**
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*
