@@ -1,25 +1,73 @@
 <?php
+declare(strict_types=1);
 
-session_start();
+/**
+ * Point d'entrée unique de l'application : toutes les URL arrivent ici (voir .htaccess).
+ */
 
-require __DIR__ . '/../vendor/autoload.php';
+$racine = dirname(__DIR__);
 
-use App\Core\Router;
+// --- Chargement automatique des classes App\... (PSR-4 → dossier app/) ---
+if (is_file($racine . '/vendor/autoload.php')) {
+    require $racine . '/vendor/autoload.php';          // après « composer install »
+} else {
+    spl_autoload_register(function (string $classe) use ($racine): void {
+        if (str_starts_with($classe, 'App\\')) {
+            $fichier = $racine . '/app/' . str_replace('\\', '/', substr($classe, 4)) . '.php';
+            if (is_file($fichier)) {
+                require $fichier;
+            }
+        }
+    });
+}
+require $racine . '/app/Core/helpers.php';
+$config = require $racine . '/config/config.php';
+
+// --- Réglages PHP ---
+date_default_timezone_set($config['timezone']);
+ini_set('display_errors', $config['debug'] ? '1' : '0');
+ini_set('log_errors', '1');
+ini_set('error_log', $config['log_file']);
+error_reporting(E_ALL);
+
+session_start([
+    'cookie_httponly' => true,      // cookie de session illisible en JavaScript
+    'cookie_samesite' => 'Lax',
+    'use_strict_mode' => true,
+]);
+
+// Sous-dossier éventuel (ex. http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/public)
+base_path(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])));
+
+// --- Routes ---
 use App\Controllers\AuthController;
+use App\Controllers\HomeController;
+use App\Controllers\MatiereController;
+use App\Controllers\UserController;
+use App\Core\Router;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\AuthorizationMiddleware;
+use App\Security\Permission;
 
 $router = new Router();
+$connecte = new AuthMiddleware();
 
-$authController = new AuthController();
+// Authentification (publique)
+$router->get('/connexion', AuthController::class, 'showLogin');
+$router->post('/connexion', AuthController::class, 'login');
+$router->post('/deconnexion', AuthController::class, 'logout');
 
-$router->get('/connexion', [$authController, 'showLogin']);
-$router->post('/connexion', [$authController, 'login']);
-$router->get('/deconnexion', [$authController, 'logout']);
+// Accueil et profil (tout utilisateur connecté)
+$router->get('/', HomeController::class, 'index', [$connecte]);
+$router->get('/tableau-de-bord', HomeController::class, 'dashboard', [$connecte]);
+$router->get('/profil', UserController::class, 'profile', [$connecte]);
 
-// Page temporaire, à remplacer par un vrai DashboardController plus tard
-$router->get('/tableau-de-bord', function () {
-    echo "Connecté ! Bienvenue " . htmlspecialchars($_SESSION['user_prenom'] ?? '') . "<br>";
-    echo "Rôles : " . implode(', ', $_SESSION['user_roles'] ?? []) . "<br>";
-    echo '<a href="/deconnexion">Se déconnecter</a>';
-});
+// Administration : matières (CRUD)
+$admMatieres = [$connecte, new AuthorizationMiddleware(Permission::GERER_MATIERES)];
+$router->get('/admin/matieres', MatiereController::class, 'index', $admMatieres);
+$router->post('/admin/matieres', MatiereController::class, 'store', $admMatieres);
+$router->get('/admin/matieres/{id}/modifier', MatiereController::class, 'edit', $admMatieres);
+$router->post('/admin/matieres/{id}', MatiereController::class, 'update', $admMatieres);
+$router->post('/admin/matieres/{id}/supprimer', MatiereController::class, 'destroy', $admMatieres);
 
-$router->run();
+$router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

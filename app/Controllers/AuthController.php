@@ -1,58 +1,59 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Controller;
+use App\Core\View;
 use App\Models\Utilisateur;
+use App\Security\Auth;
 
-class AuthController
+/** Connexion / déconnexion. */
+final class AuthController extends Controller
 {
     public function showLogin(): void
     {
-        require __DIR__ . '/../Views/auth/connexion.php';
+        if (Auth::estConnecte()) {
+            $this->redirect('/');
+        }
+        $this->afficherFormulaire();
     }
 
     public function login(): void
     {
-        $mail = trim($_POST['email'] ?? '');
-        $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $mail = trim((string) ($_POST['email'] ?? ''));
+        $motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
 
         if ($mail === '' || $motDePasse === '') {
-            $erreur = 'Veuillez renseigner un email et un mot de passe.';
-            require __DIR__ . '/../Views/auth/connexion.php';
+            $this->afficherFormulaire('Veuillez renseigner un e-mail et un mot de passe.', $mail);
             return;
         }
 
-        $compte = Utilisateur::findByEmail($mail);
-
-        if (!$compte || !password_verify($motDePasse, $compte['motDePasse'])) {
-            $erreur = 'Email ou mot de passe incorrect.';
-            require __DIR__ . '/../Views/auth/connexion.php';
+        $compte = Utilisateur::verifierIdentifiants($mail, $motDePasse);
+        if ($compte === null) {
+            // Message volontairement identique dans les deux cas : on ne révèle pas si l'e-mail existe.
+            $this->afficherFormulaire('E-mail ou mot de passe incorrect.', $mail);
             return;
         }
 
-        $roles = Utilisateur::getRoles($compte['idUtilisateur']);
-
-        if (empty($roles)) {
-            $erreur = 'Ce compte n\'a aucun rôle assigné, contactez un administrateur.';
-            require __DIR__ . '/../Views/auth/connexion.php';
+        $roles = Utilisateur::getRoles((int) $compte['idUtilisateur']);
+        if ($roles === []) {
+            $this->afficherFormulaire('Ce compte n\'a aucun rôle assigné, contactez un administrateur.', $mail);
             return;
         }
 
-        // Connexion réussie : on stocke les infos utiles en session
-        $_SESSION['user_id'] = $compte['idUtilisateur'];
-        $_SESSION['user_roles'] = $roles; // tableau, un utilisateur peut avoir plusieurs rôles
-        $_SESSION['user_nom'] = $compte['nom'];
-        $_SESSION['user_prenom'] = $compte['prenom'];
-
-        header('Location: /tableau-de-bord');
-        exit;
+        Auth::connecter($compte, $roles);
+        $this->redirect('/');
     }
 
     public function logout(): void
     {
-        session_unset();
-        session_destroy();
-        header('Location: /connexion');
-        exit;
+        Auth::deconnecter();
+        $this->redirect('/connexion');
+    }
+
+    private function afficherFormulaire(?string $erreur = null, string $mail = ''): void
+    {
+        View::render('auth/connexion', ['titre' => 'Connexion', 'erreur' => $erreur, 'mail' => $mail], '');
     }
 }

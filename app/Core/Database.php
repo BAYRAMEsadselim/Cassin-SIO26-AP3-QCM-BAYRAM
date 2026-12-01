@@ -5,6 +5,10 @@ namespace App\Core;
 
 use PDO;
 
+/**
+ * Connexion PDO unique (singleton) à la base de données.
+ * Utilisation dans un modèle : $pdo = Database::pdo();
+ */
 final class Database
 {
     private static ?PDO $pdo = null;
@@ -12,8 +16,8 @@ final class Database
     public static function pdo(): PDO
     {
         if (self::$pdo === null) {
-            $db = self::reglages();
-            $dsn = "mysql:host={$db['host']};dbname={$db['name']};charset=utf8mb4";
+            $db  = require __DIR__ . '/../../config/database.php';
+            $dsn = "mysql:host={$db['host']};dbname={$db['name']};charset={$db['charset']}";
             self::$pdo = new PDO($dsn, $db['user'], $db['pass'], [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -23,20 +27,9 @@ final class Database
         return self::$pdo;
     }
 
-    /** @return array{host:string, name:string, user:string, pass:string} */
-    private static function reglages(): array
+    /** Remplace la connexion (utile pour les tests avec une base de test). */
+    public static function setPdo(?PDO $pdo): void
     {
-        $dir = __DIR__ . '/../../config/';
-        if (is_file($dir . 'database.local.php')) {
-            return require $dir . 'database.local.php';
-        }
-        // Ancien emplacement (première version du projet) : config/config.local.php avec une clé 'db'
-        if (is_file($dir . 'config.local.php')) {
-            $ancien = require $dir . 'config.local.php';
-            if (isset($ancien['db'])) {
-                return $ancien['db'];
-            }
-        }
-        return require $dir . 'database.php';
+        self::$pdo = $pdo;
     }
 }
