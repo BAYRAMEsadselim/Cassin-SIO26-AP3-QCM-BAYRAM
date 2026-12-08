@@ -40,5 +40,38 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
   échappement d'une saisie `<script>`.
 - Limite : cet essai a été fait sur une copie SQLite du schéma, pas sur MariaDB. **À refaire par l'équipe sur MariaDB (WSL).**
 
+### Session du 01/12/2026 : CRUD des mots clefs (issue #23)
+- Instruction : « on peut passer au CRUD des mots clefs ».
+- Produit : `Models/MotClef.php`, `Controllers/MotClefController.php`, vues `admin/mots-clefs/`, routes, lien du menu,
+  5 tests (`tests/MotClefTest.php`), une question d'exemple dans `seed.sql` pour avoir des mots clefs verrouillés.
+- Règle appliquée : un mot clef qualifiant une question (`Qualifications`) ou ciblé par un QCM (`Cibles`) ne peut être ni modifié ni supprimé.
+- Vérifié : 22 tests, essai complet sur copie SQLite (création, doublon, virgule refusée, refus sur mot clef verrouillé, 419 sans jeton, 403 pour un formateur).
+  **À vérifier par l'équipe sur MariaDB.**
+
+### Session du 01/12/2026 : CRUD des comptes (issue #20)
+- Instruction : « faire les comptes ».
+- Produit : `Models/Utilisateur.php` complété, `Controllers/CompteController.php`, vues `admin/comptes/` (liste + formulaire commun),
+  routes, lien du menu, 6 tests (`tests/CompteTest.php`).
+- Règles appliquées :
+  - mot de passe haché (`password_hash`), 8 caractères minimum, confirmation ; vide en modification = inchangé ;
+  - un étudiant n'a que ce rôle ; un formateur peut aussi être administrateur ;
+  - associer une matière à un formateur crée une ligne `Enseignements` sans classe, ce qui verrouille la matière ;
+  - un administrateur ne peut ni se supprimer ni retirer son propre rôle Administrateur ;
+  - un compte qui a des questions, des copies ou des classes ne peut pas être supprimé (ni perdre le rôle concerné).
+- Bogue trouvé et corrigé pendant la vérification : `View` ignorait une donnée nommée `donnees` (même nom que sa variable interne).
+- Vérifié : 28 tests, essai complet sur copie SQLite, captures d'écran des pages. **À vérifier par l'équipe sur MariaDB.**
+
+### Session du 01/12/2026 : CRUD des classes (issue #22)
+- Instruction : « on peut passer aux classes ».
+- Produit : `Models/Classe.php`, `Controllers/ClasseController.php`, vues `admin/classes/` (liste + fiche), 9 routes,
+  lien du menu, 5 tests (`tests/ClasseTest.php`).
+- Règles appliquées :
+  - une classe = un nom + une année de rentrée (2026 = 2026-2027), nom unique pour une même année ;
+  - un étudiant n'est inscrit que dans une classe par année ;
+  - une matière n'a qu'un formateur par classe, choisi parmi ceux qui ont la matière dans leur fiche (CRUD des comptes) ;
+  - ce qui a servi à un QCM n'est jamais retiré : étudiant ayant rendu une copie, matière évaluée, classe avec des QCM.
+- Erreurs relevées pendant la vérification : trois messages trompeurs ou mal accordés (corrigés) ; une erreur dans mon propre script de test (adresses incomplètes), corrigée avant de conclure.
+- Vérifié : 33 tests, essai complet sur copie SQLite avec un QCM et une copie ajoutés, captures d'écran. **À vérifier par l'équipe sur MariaDB.**
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

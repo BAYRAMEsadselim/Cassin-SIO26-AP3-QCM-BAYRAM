@@ -23,7 +23,13 @@ final class Router
      */
     public function add(string $method, string $path, string $class, string $action, array $middlewares = []): void
     {
-        $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $path) . '$#';
+        // {id}, {idEleve}, {idEnseignement}… (nom commençant par « id ») n'acceptent que des chiffres (sinon 404) ;
+        // les autres paramètres acceptent tout sauf « / ».
+        $regex = '#^' . preg_replace_callback(
+            '#\{(\w+)\}#',
+            fn(array $m): string => '(?P<' . $m[1] . '>' . (str_starts_with($m[1], 'id') ? '\d+' : '[^/]+') . ')',
+            $path
+        ) . '$#';
         $this->routes[] = compact('method', 'regex', 'class', 'action', 'middlewares');
     }
 
