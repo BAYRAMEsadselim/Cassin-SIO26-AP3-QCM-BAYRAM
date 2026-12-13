@@ -1,10 +1,16 @@
-# Réécriture d'URL : toute requête qui ne vise pas un fichier existant (CSS, JS, image)
-# est envoyée à index.php, qui choisit le contrôleur grâce au routeur.
-# Nécessite le module Apache : sudo a2enmod rewrite && sudo service apache2 restart
-# et « AllowOverride All » pour ce dossier dans la configuration Apache.
-
+# Seul dossier du projet ouvert au web (le .htaccess de la racine interdit tout le reste).
+# Utilisé seulement si le projet est servi dans un sous-dossier (ex. /var/www/html/projet/public) ;
+# avec l'hôte virtuel config/apache/qcm.conf, Apache ignore les .htaccess.
+Require all granted
 Options -Indexes
 
+# Fichiers cachés (.htaccess, .env éventuel…) jamais servis
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Toute URL qui ne correspond pas à un fichier existant (CSS, JS, image) est confiée à index.php,
+# qui choisit le contrôleur grâce au routeur. Nécessite : sudo a2enmod rewrite
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f
