@@ -73,5 +73,31 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
 - Erreurs relevées pendant la vérification : trois messages trompeurs ou mal accordés (corrigés) ; une erreur dans mon propre script de test (adresses incomplètes), corrigée avant de conclure.
 - Vérifié : 33 tests, essai complet sur copie SQLite avec un QCM et une copie ajoutés, captures d'écran. **À vérifier par l'équipe sur MariaDB.**
 
+### Session du 13/12/2026 : sécurité, index.php et Apache (remarques du professeur)
+- Instruction : « le code n'est pas sécurisé car on a des informations sensibles du site web ; index.php contient trop
+  d'informations (il devrait faire 6 à 10 lignes) ; lancer le site via Apache et non en local ».
+- Constats vérifiés avant de corriger :
+  - projet copié dans `/var/www/html` avec la configuration par défaut d'Ubuntu : `.env`, `.git/config`, `database/seed.sql`
+    lisibles par le web (réponse 200) ;
+  - mot de passe `admin123` des comptes de test écrit dans le README, la doc et `seed.sql` ;
+  - `APP_DEBUG` à `true` par défaut (traces d'erreur avec chemins et requêtes affichées) ;
+  - mot de passe `qcm_dev` de l'ancien utilisateur MariaDB `qcm` présent dans l'historique Git ;
+  - `public/index.php` de 105 lignes.
+- Produit :
+  - `public/index.php` réduit à 8 lignes ; démarrage dans `app/Core/App.php`, chargement des classes dans `app/Core/Autoloader.php`,
+    routes dans `config/routes.php` ;
+  - Apache : hôte virtuel `config/apache/qcm.conf` (seul `public/` servi), `config/apache/securite.conf`, script `config/apache/installer.sh`,
+    `.htaccess` de secours à la racine ;
+  - `APP_DEBUG=false` par défaut et page d'erreur générique ; en-têtes de sécurité ; `X-Powered-By` et version d'Apache masqués ;
+  - session : nom dédié, expiration après 30 minutes d'inactivité ; limitation à 5 tentatives de connexion en 15 minutes ;
+    temps de réponse identique que l'e-mail existe ou non ;
+  - `seed.sql` sans aucun compte ; `database/creer-compte.php` pour créer un compte avec saisie masquée du mot de passe ;
+  - 4 tests (`tests/SecuriteTest.php`), 37 au total.
+- Erreurs trouvées pendant la vérification et corrigées : requêtes `HEAD` en 404 ; version d'Apache encore visible
+  (fichier de sécurité d'Ubuntu lu après le nôtre) ; accents abîmés à l'import de `seed.sql` (ajout de `SET NAMES utf8mb4`).
+- Vérifié pour la première fois sur un vrai Apache 2.4 + MariaDB 10.11 (et non plus sur une copie SQLite) : installation par le script,
+  création de compte, tous les CRUD, fichiers sensibles (403/404), en-têtes, blocage après 5 essais, page d'erreur avec la base arrêtée,
+  expiration de session, installation en sous-dossier de `/var/www/html`.
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

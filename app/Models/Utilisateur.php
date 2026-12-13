@@ -72,8 +72,18 @@ final class Utilisateur
     public static function verifierIdentifiants(string $mail, string $motDePasse): ?array
     {
         $compte = self::findByEmail($mail);
-        if ($compte === null || !password_verify($motDePasse, (string) $compte['motDePasse'])) {
+        if ($compte === null) {
+            // Calcul fictif pour que la réponse prenne le même temps : la durée ne révèle pas si l'e-mail existe.
+            password_verify($motDePasse, '$2y$10$ZZfIhaPv8lKCKyRMar3yV.bPm/prSo/dSA/Po9iKOcc1jOAHMhIgq');
             return null;
+        }
+        if (!password_verify($motDePasse, (string) $compte['motDePasse'])) {
+            return null;
+        }
+        // Rehachage automatique si l'algorithme par défaut de PHP a évolué
+        if (password_needs_rehash((string) $compte['motDePasse'], PASSWORD_DEFAULT)) {
+            Database::pdo()->prepare('UPDATE Utilisateurs SET motDePasse = ? WHERE idUtilisateur = ?')
+                ->execute([password_hash($motDePasse, PASSWORD_DEFAULT), $compte['idUtilisateur']]);
         }
         return $compte;
     }
