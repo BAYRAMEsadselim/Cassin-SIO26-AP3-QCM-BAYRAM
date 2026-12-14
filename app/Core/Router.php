@@ -51,6 +51,10 @@ final class Router
      */
     public function match(string $method, string $uri): ?array
     {
+        // Une requête HEAD (en-têtes seulement) suit la même route qu'un GET
+        if ($method === 'HEAD') {
+            $method = 'GET';
+        }
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
 
         // Retire le préfixe du site s'il n'est pas servi à la racine (voir base_path()).

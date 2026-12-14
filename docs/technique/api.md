@@ -7,13 +7,13 @@ subject: Documentation technique
 
 **Date de création** : 30/11/2026
 
-Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres que GET doivent porter le jeton CSRF
+Toutes les routes sont déclarées dans `config/routes.php` (chargé par `app/Core/App.php`). Une requête `HEAD` suit la même route que `GET`. Les requêtes autres que GET doivent porter le jeton CSRF
 (champ `_csrf` du formulaire, ou en-tête `X-CSRF-Token` pour un appel `fetch`), sinon la réponse est **419**.
 
 | Méthode | URL | Contrôleur::méthode | Accès | Rôle |
 |---|---|---|---|---|
 | GET | `/connexion` | `AuthController::showLogin` | public | Formulaire de connexion |
-| POST | `/connexion` | `AuthController::login` | public | Vérifie e-mail / mot de passe, ouvre la session |
+| POST | `/connexion` | `AuthController::login` | public | Vérifie e-mail / mot de passe, ouvre la session ; refuse pendant 15 min après 5 échecs pour le même couple (IP, e-mail) |
 | POST | `/deconnexion` | `AuthController::logout` | public | Ferme la session |
 | GET | `/` | `HomeController::index` | connecté | Redirige vers l'accueil du rôle |
 | GET | `/tableau-de-bord` | `HomeController::dashboard` | connecté | Accueil formateur / élève (provisoire) |
@@ -52,6 +52,7 @@ Toutes les routes sont déclarées dans `public/index.php`. Les requêtes autres
 | 403 | Utilisateur connecté sans la permission requise |
 | 404 | Route ou enregistrement inexistant (un paramètre `{id}`, `{idEleve}`… non numérique donne aussi 404) |
 | 419 | Jeton CSRF absent ou invalide |
+| 500 | Erreur interne : page générique, détail dans `storage/logs/app.log` (jamais affiché si `APP_DEBUG=false`) |
 
 ## Permissions par rôle (`app/Security/Permission.php`)
 

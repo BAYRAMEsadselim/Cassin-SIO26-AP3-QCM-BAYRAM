@@ -38,6 +38,7 @@ Placer le projet dans `/var/www/html/`.
 ## 2. Récupérer le projet
 
 ```bash
+cd ~                        # dans le dossier personnel, PAS dans /var/www/html
 git clone <url_du_depot>
 cd Cassin-SIO26-AP3-QCM-BAYRAM
 git checkout developV2      # branche d'intégration utilisée pour les tests
@@ -109,7 +110,7 @@ Le projet contient deux scripts dans le dossier `database/` :
 | Script | Rôle |
 |---|---|
 | `create_database.sql` | Crée la base `qcm_db` et ses tables (la structure) |
-| `seed.sql` | Insère les données de test (rôles, comptes, matières, classes, questions...) |
+| `seed.sql` | Insère les données de test (rôles, types de questions, matières, classes, mots-clefs...) |
 
 **L'ordre compte** : toujours `create_database.sql` d'abord, puis `seed.sql`.
 
@@ -130,21 +131,16 @@ sudo mariadb < database/seed.sql
 
 Pour tout réinitialiser plus tard, il suffit de rejouer ces trois commandes.
 
-### Comptes de test créés par `seed.sql`
+### Aucun compte de test
 
-À utiliser uniquement en développement :
-
-| E-mail | Rôle | Mot de passe |
-|---|---|---|
-| `admin@example.test` | administrateur | `admin123` |
-| `formateur@example.test` | formateur | `admin123` |
-| `eleve@example.test` | élève | `admin123` |
+`seed.sql` ne crée **aucun compte** : un mot de passe écrit dans le dépôt (même haché) serait connu de tous.
+Le premier administrateur se crée à l'étape 8, avec `php database/creer-compte.php`.
 
 ### Vérifier que tout est créé
 ```bash
 sudo mariadb -e "SHOW DATABASES;"
 sudo mariadb qcm_db -e "SHOW TABLES;"
-sudo mariadb qcm_db -e "SELECT idUtilisateur, mail FROM Utilisateurs;"
+sudo mariadb qcm_db -e "SELECT * FROM TypesRoles;"
 ```
 
 ### Via phpMyAdmin (alternative)
@@ -171,7 +167,7 @@ nano .env
 Puis renseigner dans `.env` :
 
 ```
-APP_DEBUG=true
+APP_DEBUG=false
 DB_HOST=127.0.0.1
 DB_NAME=qcm_db
 DB_USER=qcm_user      # ou root sous XAMPP
@@ -183,80 +179,66 @@ DB_CHARSET=utf8mb4
 >
 > Le fichier `.env` est listé dans `.gitignore` : il n'est jamais publié sur Git. Seul `env.example` (sans mot de passe) est versionné.
 >
-> Hors développement, mettre `APP_DEBUG=false`.
+> `APP_DEBUG=false` : les erreurs ne s'affichent jamais dans la page (seulement dans les journaux, voir étape 8).
+> Mettre `true` uniquement sur son propre PC, le temps de déboguer.
+>
+> Ne jamais copier le contenu de `.env` dans un message, une capture d'écran partagée ou la documentation.
 
 ---
 
-## 8. Lancer et tester le projet
+## 8. Lancer et tester le projet (avec Apache)
 
-L'application a un point d'entrée unique : `public/index.php`. Il ne faut **pas** ouvrir ce fichier directement dans l'URL, mais le dossier `public/`. Le routeur s'occupe du reste.
+Le site est servi par **Apache**, plus par le serveur intégré `php -S`. Apache ne sert que le dossier `public/` :
+`.env`, `config/`, `database/`, `.git/`… ne sont jamais accessibles par le web.
 
-### Option 1 : serveur PHP intégré (la plus simple)
+> Ne pas cloner le projet dans `/var/www/html` : avec la configuration par défaut d'Ubuntu, Apache y sert tout le dossier
+> et `http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/.env` afficherait le mot de passe de la base. Le projet reste dans le dossier personnel.
 
-Depuis la racine du projet :
+### Installer le site dans Apache (une seule fois)
 
-```bash
-php -S localhost:8000 -t public
-```
-
-Puis ouvrir :
-
-```
-http://localhost:8000/
-```
-
-Garder le terminal ouvert : les erreurs et les requêtes s'y affichent.
-
-**Sous WSL**, le serveur tourne avec ton utilisateur et ne peut pas écrire dans `/var/lib/php/sessions` (erreur `session_start(): Permission denied`). Utiliser un dossier de sessions personnel :
+Depuis la racine du projet (XAMPP doit être arrêté sous Windows) :
 
 ```bash
-mkdir -p ~/php-sessions
-php -d session.save_path="$HOME/php-sessions" -S localhost:8000 -t public
+sudo apt install apache2 libapache2-mod-php php-mysql php-mbstring   # si ce n'est pas déjà fait
+sudo bash config/apache/installer.sh
 ```
 
-Pour éviter de retaper la commande, ajouter un alias :
+Le script crée l'hôte virtuel, règle les droits (`storage/`, `uploads/`, `.env`) et redémarre Apache.
+Il affiche à la fin `Site installé : http://localhost`.
+
+### Créer le premier administrateur
 
 ```bash
-echo "alias qcm='php -d session.save_path=\$HOME/php-sessions -S localhost:8000 -t public'" >> ~/.bashrc
-source ~/.bashrc
+php database/creer-compte.php
 ```
 
-Ensuite, `qcm` suffit, depuis la racine du projet.
+Le script demande le rôle (Entrée = administrateur), le prénom, le nom, l'e-mail et le mot de passe (8 caractères minimum, il ne s'affiche pas pendant la saisie).
+Les autres comptes (formateurs, étudiants) se créent ensuite dans l'application : **Administration › Comptes**.
 
-### Option 2 : avec Apache
+### Ouvrir le site
 
-Le projet doit être dans le dossier servi par Apache (`/var/www/html/` sous Linux). Activer la réécriture d'URL, nécessaire au fichier `public/.htaccess` :
+```
+http://localhost/
+```
+
+Le site s'ouvre en tapant simplement `localhost` dans la barre d'adresse. phpMyAdmin reste à son adresse habituelle : http://localhost/phpmyadmin.
+
+Après chaque redémarrage du PC ou de WSL :
 
 ```bash
-sudo a2enmod rewrite
-sudo nano /etc/apache2/apache2.conf
+sudo service mariadb start && sudo service apache2 start
 ```
 
-Dans le bloc `<Directory /var/www/>`, mettre `AllowOverride All`, puis :
+### En cas d'erreur
+
+Aucune erreur n'est affichée dans la page (`APP_DEBUG=false`) : c'est voulu, pour ne pas montrer d'informations aux visiteurs. Pour voir le détail :
 
 ```bash
-sudo service apache2 restart
+sudo tail -f /var/log/apache2/qcm-error.log
+tail -f storage/logs/app.log
 ```
 
-Donner à Apache le droit d'écrire dans les logs et les uploads :
-
-```bash
-sudo chown -R www-data:www-data storage uploads
-```
-
-Ouvrir ensuite :
-
-```
-http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/public/
-```
-
-Le routeur détecte tout seul le préfixe `/Cassin-SIO26-AP3-QCM-BAYRAM/public`. Adapter le nom du dossier si le projet a été cloné sous un autre nom.
-
-> Apache (port 80) et le serveur PHP intégré (port 8000) peuvent tourner en même temps, mais ce sont deux adresses différentes.
-
-### Se connecter
-
-Sur la page de connexion, utiliser un des comptes de test de l'étape 6, par exemple `admin@example.test` / `admin123`.
+Sur son propre PC uniquement, mettre `APP_DEBUG=true` dans `.env` affiche les erreurs dans la page.
 
 ---
 
@@ -280,8 +262,9 @@ L'autre personne l'importe ensuite après `create_database.sql` (et à la place 
 
 | Problème | Solution |
 |---|---|
-| `Not Found` d'Apache en ouvrant `public/index.php` | Ouvrir le dossier `http://localhost/NOM_DU_DOSSIER/public/` (pas le fichier), ou utiliser le serveur PHP intégré (étape 8). Vérifier que le projet est bien dans `/var/www/html/` |
-| `session_start(): Permission denied` sur `/var/lib/php/sessions` | Lancer `php -S` avec `-d session.save_path="$HOME/php-sessions"` (étape 8, option 1) |
+| `Not Found` d'Apache en ouvrant `public/index.php` | Utiliser l'adresse configurée par `config/apache/installer.sh` (étape 8) au lieu d'ouvrir le fichier directement |
+| `Permission denied` dans `qcm-error.log` | Relancer `sudo bash config/apache/installer.sh`, qui remet les droits de `storage/`, `uploads/` et `.env` |
+| « Trop de tentatives de connexion » | 5 mots de passe faux de suite pour ce compte : attendre 15 minutes (ou supprimer `storage/cache/connexions/`) |
 | Les liens ou les pages renvoient une 404 sous Apache | Activer `rewrite` et mettre `AllowOverride All` (étape 8, option 2) |
 | `Access denied for user 'root'` | Créer un utilisateur dédié (étape 5) |
 | `Access denied for user 'qcm_user'` | Le mot de passe de `.env` ne correspond pas à celui choisi à l'étape 5, ou l'utilisateur n'existe pas |
@@ -289,8 +272,8 @@ L'autre personne l'importe ensuite après `create_database.sql` (et à la place 
 | `Unknown database` | Le script `database/create_database.sql` n'a pas été exécuté, ou `DB_NAME` dans `.env` ne vaut pas `qcm_db` (étapes 6 et 7) |
 | `Table '...' doesn't exist` | `create_database.sql` n'a pas été importé avant `seed.sql`, ou il a été importé dans une autre base |
 | `Duplicate entry ... for key 'PRIMARY'` à l'import de `seed.sql` | Le seed a déjà été importé : rejouer les trois commandes de l'étape 6 pour repartir de zéro |
-| Connexion impossible avec les comptes de test | `seed.sql` n'a pas été importé |
+| Les données de test n'apparaissent pas | Vérifier que `database/seed.sql` a été importé après `create_database.sql` |
 | Caractères accentués cassés | Importer avec `sudo mariadb --default-character-set=utf8mb4 < database/seed.sql` |
-| Page blanche / erreur 500 | Regarder le terminal du `php -S`, ou les logs Apache : `sudo tail /var/log/apache2/error.log`. Le fichier `storage/logs/app.log` contient aussi les erreurs de l'application |
+| « Une erreur est survenue » / erreur 500 | Lire `sudo tail /var/log/apache2/qcm-error.log` et `storage/logs/app.log` (le plus souvent : MariaDB arrêté ou mot de passe de `.env` faux) |
 | Erreur `mbstring` | `sudo apt install php-mbstring` puis redémarrer Apache |
-| Port 80, 8000 ou 3306 déjà utilisé | Fermer l'autre service (Skype, IIS, autre MySQL), ou changer le port (`php -S localhost:8080 -t public`) |
+| Port 80 ou 3306 déjà utilisé | Fermer l'autre service (XAMPP, Skype, IIS, autre MySQL). Si le port 80 ne peut pas être libéré : `sudo bash config/apache/installer.sh 8080`, puis http://localhost:8080 |

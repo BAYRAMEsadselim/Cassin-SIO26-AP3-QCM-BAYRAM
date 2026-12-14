@@ -35,7 +35,7 @@ footer: ${title} - ${author} - Page ${pageNo} / ${totalPages}
 
 ## 2. Procédure d'installation
 
-Environnement local Linux, projet servi directement dans `/var/www/html/`.
+Environnement local Linux (WSL), projet dans le dossier personnel, servi par Apache sur http://localhost (seul `public/` est exposé).
 
 ```bash
 # Serveur web + PHP + modules nécessaires
@@ -63,61 +63,77 @@ FLUSH PRIVILEGES;
 EXIT;
 ```
 
-Récupération du projet :
+Récupération du projet, **dans son dossier personnel** (pas dans `/var/www/html`, voir l'encadré ci-dessous) :
 
 ```bash
-cd /var/www/html
+cd ~
 git clone git@github.com:BAYRAMEsadselim/Cassin-SIO26-AP3-QCM-BAYRAM.git
 cd Cassin-SIO26-AP3-QCM-BAYRAM
-composer install
+composer install                 # facultatif : sans Composer, les classes sont chargées par app/Core/Autoloader.php
 ```
 
-Configuration, base de données et lancement :
+Base de données et configuration :
 
 ```bash
-cp env.example .env              # puis renseigner DB_PASSWORD (mot de passe de qcm_user)
 sudo mariadb < database/create_database.sql
-sudo mariadb < database/seed.sql # comptes de test, mot de passe admin123
-
-# Lancement rapide avec le serveur intégré de PHP :
-php -S localhost:8000 -t public  # puis ouvrir http://localhost:8000
+sudo mariadb < database/seed.sql          # rôles, types de question et quelques exemples, AUCUN compte
+cp env.example .env                       # puis renseigner DB_PASSWORD (mot de passe de qcm_user)
+php database/creer-compte.php             # crée le premier administrateur (mot de passe saisi masqué)
 ```
 
-> `composer install` génère `vendor/autoload.php`. Sans Composer, `public/index.php` charge
-> lui-même les classes `App\...` depuis `app/` : l'application fonctionne aussi.
-
-Avec Apache, le site peut être servi depuis le sous-dossier (`http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/public`) :
-le routeur détecte ce préfixe tout seul. Il faut activer la réécriture d'URL utilisée par `public/.htaccess` :
+Installation dans Apache (le site n'est plus lancé avec `php -S`) :
 
 ```bash
-sudo a2enmod rewrite
-# dans /etc/apache2/apache2.conf, bloc <Directory /var/www/> : AllowOverride All
-sudo service apache2 restart
+sudo apt install apache2 libapache2-mod-php php-mysql php-mbstring   # si ce n'est pas déjà fait
+sudo bash config/apache/installer.sh
 ```
 
-Comptes de test créés par `seed.sql` (développement uniquement) :
+Le site est alors servi par Apache sur **http://localhost**, sans numéro de port (phpMyAdmin reste sur http://localhost/phpmyadmin).
+Le script `config/apache/installer.sh` :
 
-| E-mail | Rôle | Mot de passe |
-|---|---|---|
-| `admin@example.test` | administrateur | `admin123` |
-| `formateur@example.test` | formateur | `admin123` |
-| `eleve@example.test` | élève | `admin123` |
+1. remplace la page par défaut d'Apache (site `000-default`) par le site QCM sur le port 80 ; phpMyAdmin n'est pas touché ;
+2. installe l'hôte virtuel `config/apache/qcm.conf` (DocumentRoot = `public/`, tout le reste du projet interdit) et les réglages `config/apache/securite.conf` (version d'Apache masquée, méthode TRACE désactivée) ;
+3. donne à Apache (`www-data`) le droit de traverser le dossier personnel, d'écrire dans `storage/` et `uploads/`, et de lire `.env` (droits `640`, illisible par les autres utilisateurs) ;
+4. vérifie la configuration (`apache2ctl configtest`) et redémarre Apache.
+
+Il peut être relancé sans risque, par exemple après avoir déplacé le projet. Le port 80 doit être libre côté Windows
+(XAMPP arrêté, service IIS « World Wide Web Publishing » désactivé). S'il ne peut pas l'être, le site peut utiliser un autre port :
+`sudo bash config/apache/installer.sh 8080`, puis http://localhost:8080.
+
+Après un redémarrage du PC ou de WSL :
+
+```bash
+sudo service mariadb start && sudo service apache2 start
+```
+
+> **Ne pas cloner le projet dans `/var/www/html`.** Avec la configuration par défaut d'Ubuntu, Apache sert alors
+> tout le dossier : `http://localhost/Cassin-SIO26-AP3-QCM-BAYRAM/.env` affiche le mot de passe de la base,
+> et `.git/` ou `database/` sont lisibles aussi (vérifié : réponse 200). Le fichier `.htaccess` placé à la racine du projet
+> bloque ces accès (réponse 403) seulement si Apache autorise les `.htaccess` (`AllowOverride All`), ce qui n'est pas le cas par défaut.
+> L'hôte virtuel, lui, ne sert que `public/` dans tous les cas.
+
+Erreurs : rien n'est affiché aux visiteurs (`APP_DEBUG=false`). Le détail est dans `storage/logs/app.log`
+et dans le journal d'Apache : `sudo tail -f /var/log/apache2/qcm-error.log`. Sur son propre PC seulement,
+on peut mettre `APP_DEBUG=true` dans `.env` pour voir les erreurs dans la page.
 
 Tests unitaires : `php tests/run.php` (ou `composer test`).
 
 ## 3. Procédure de déploiement vers l'environnement de tests
 
 ```bash
-# Sur l'environnement de tests :
-cd /var/www/html
+# Sur l'environnement de tests (hors de /var/www/html) :
+cd ~
 git clone git@github.com:BAYRAMEsadselim/Cassin-SIO26-AP3-QCM-BAYRAM.git
 cd Cassin-SIO26-AP3-QCM-BAYRAM
 git checkout developV2      # branche d'intégration et de tests, pas main
-composer install
-cp env.example .env         # puis renseigner les identifiants propres à cet environnement
+cp env.example .env         # identifiants propres à cet environnement, APP_DEBUG=false
+sudo mariadb < database/create_database.sql
+sudo mariadb < database/seed.sql
+php database/creer-compte.php
+sudo bash config/apache/installer.sh
 ```
 
-Mettre à jour `.env` avec les identifiants de la base de données de l'environnement de tests, puis créer la base avec `database/create_database.sql` (et `database/seed.sql` uniquement pour des données de test). Mettre `APP_DEBUG=false` hors développement.
+Le détail (mise à jour, sauvegarde, liste de contrôle de sécurité) est dans `docs/technique/déploiement.md`.
 
 ## 4. Éléments spécifiques de configuration
 
@@ -145,7 +161,9 @@ monProjet/
 ```
 
 **Points de sécurité pris en compte :**
-- Seul le dossier `public/` est servi par Apache : le code métier (`app/`), la configuration (`config/`) et les uploads ne sont jamais directement accessibles par URL.
+- Seul le dossier `public/` est servi par Apache (hôte virtuel `config/apache/qcm.conf`) : le code métier (`app/`), la configuration (`config/`), `.env`, `.git/` et les uploads ne sont jamais accessibles par URL. Un `.htaccess` à la racine interdit aussi tout, au cas où le projet serait copié dans `/var/www/html`.
+- Aucun mot de passe connu dans le dépôt : `seed.sql` ne crée aucun compte, le premier administrateur est créé avec `php database/creer-compte.php`.
+- Erreurs jamais affichées aux visiteurs (`APP_DEBUG=false` par défaut), version de PHP et d'Apache masquées.
 - Le fichier `.env` contenant les identifiants de connexion à la base de données est exclu du suivi de version via `.gitignore`, pour ne jamais exposer de secrets sur GitHub.
 - Le dossier `vendor/` (dépendances tierces) est lui aussi exclu du suivi de version : il est régénéré par `composer install`, évitant de committer du code externe.
 - Séparation claire entre documentation (`docs/`) et code à mettre en ligne (`app/`, `public/`).

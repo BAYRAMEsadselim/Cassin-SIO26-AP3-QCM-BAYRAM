@@ -17,20 +17,27 @@ Application web PHP (MVC) permettant aux formateurs de configurer des QCM et d'�
 
 ## Démarrage rapide (WSL Ubuntu)
 
-Détails dans [docs/technique/installations.md](docs/technique/installations.md).
+Détails dans [docs/technique/installations.md](docs/technique/installations.md). Le projet se clone dans le dossier
+personnel (`~`), **pas** dans `/var/www/html`.
 
 ```bash
 sudo service mariadb start
 sudo mariadb < database/create_database.sql
-sudo mariadb < database/seed.sql
-cp env.example .env          # puis renseigner DB_USER et DB_PASSWORD
-php -S localhost:8000 -t public
+sudo mariadb < database/seed.sql          # aucun compte n'est créé ici
+cp env.example .env                       # puis renseigner DB_USER et DB_PASSWORD
+php database/creer-compte.php             # crée le premier administrateur
+sudo bash config/apache/installer.sh      # installe le site dans Apache
 ```
 
-Puis ouvrir http://localhost:8000.
+Puis ouvrir **http://localhost** (sans numéro de port). Le site est servi par Apache, qui n'expose que le dossier `public/` ; phpMyAdmin reste sur http://localhost/phpmyadmin.
 
-Comptes de départ (développement uniquement, mot de passe `admin123`) :
-`admin@example.test` (administrateur), `formateur@example.test` (formateur), `eleve@example.test` (élève).
+## Sécurité
+
+- Seul `public/` est accessible par le web (hôte virtuel `config/apache/qcm.conf`) : `.env`, `config/`, `database/`, `.git/`… ne le sont jamais.
+- Aucun mot de passe dans le dépôt : `.env` n'est pas versionné, `seed.sql` ne crée aucun compte.
+- Mots de passe hachés (`password_hash`), requêtes préparées (PDO), échappement de tout affichage (`e()`), jeton CSRF sur chaque formulaire.
+- Droits vérifiés côté serveur par rôle (`Permission`), blocage après 5 mots de passe faux en 15 minutes, déconnexion après 30 minutes d'inactivité.
+- Erreurs jamais affichées aux visiteurs (`APP_DEBUG=false`), en-têtes de sécurité (CSP, X-Frame-Options…), versions de PHP et d'Apache masquées.
 
 ## État d'avancement
 

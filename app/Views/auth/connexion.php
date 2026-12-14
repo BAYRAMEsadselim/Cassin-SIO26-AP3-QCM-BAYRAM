@@ -1,5 +1,5 @@
 <?php
-/** Page de connexion (sans menu). Variables : $erreur (message ou null), $mail (saisie précédente). */
+/** Page de connexion (sans menu). Variables : $erreur, $info (messages ou null), $mail (saisie précédente). */
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -26,6 +26,9 @@
             <h2>Connexion</h2>
             <p class="discret">Votre compte est créé par l'administrateur de la plateforme.</p>
 
+            <?php if (!empty($info)): ?>
+                <p class="flash info" role="status"><?= e($info) ?></p>
+            <?php endif; ?>
             <?php if (!empty($erreur)): ?>
                 <p class="flash erreur" role="alert"><?= e($erreur) ?></p>
             <?php endif; ?>

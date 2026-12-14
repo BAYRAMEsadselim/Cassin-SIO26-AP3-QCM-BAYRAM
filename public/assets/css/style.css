@@ -111,6 +111,7 @@ td.vide { text-align: center; color: var(--gris); padding: 2rem; }
 .flash { padding: .65rem .9rem; border-radius: 8px; margin: 0; }
 .flash p { margin: 0; }
 .flash.ok { background: var(--vert-clair); color: var(--vert-texte); border: 1px solid #B7E2C3; }
+.flash.info { background: var(--bleu-clair); color: var(--bleu-fonce); border: 1px solid #C7D7FE; }
 .flash.erreur { background: var(--rouge-clair); color: #B91C1C; border: 1px solid #F5C2C2; }
 .question { margin: 1rem 0; padding: 1rem; border: 1px solid #E3E6EB; border-radius: 12px; background: #fff; }
 

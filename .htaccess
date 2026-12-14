@@ -1,0 +1,5 @@
+# Filet de sécurité : rien n'est accessible par le web dans le projet, SAUF le dossier public/.
+# Normalement Apache sert directement public/ (voir config/apache/qcm.conf) et ce fichier ne sert pas.
+# Il protège .env, config/, database/, .git/… si quelqu'un copie le projet dans /var/www/html
+# (à condition qu'Apache autorise les .htaccess : AllowOverride All).
+Require all denied
