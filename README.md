@@ -48,7 +48,7 @@ Puis ouvrir **http://localhost** (sans numéro de port). Le site est servi par A
 | Administration des mots clefs (CRUD + verrouillage des mots clefs utilisés) | fait |
 | Administration des comptes (CRUD, rôles, matières des formateurs) | fait |
 | Administration des classes (étudiants inscrits, matières et formateurs) | fait |
-| Banque de questions (formateur / administrateur) | à faire |
+| Banque de questions : 4 types, mots clefs, verrouillage des questions utilisées, duplication | fait |
 | Configuration d'un QCM et tirage aléatoire des questions | à faire |
 | Passage d'un QCM et résultats (étudiant) | à faire |
 

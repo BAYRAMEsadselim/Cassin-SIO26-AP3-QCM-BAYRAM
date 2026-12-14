@@ -104,6 +104,7 @@ Après un redémarrage du PC ou de WSL :
 
 ```bash
 sudo service mariadb start && sudo service apache2 start
+sudo service php8.5-fpm start     # seulement si installer.sh a affiché « PHP : PHP-FPM » (adapter la version)
 ```
 
 > **Ne pas cloner le projet dans `/var/www/html`.** Avec la configuration par défaut d'Ubuntu, Apache sert alors
