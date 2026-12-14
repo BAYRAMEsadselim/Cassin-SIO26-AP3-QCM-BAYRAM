@@ -26,9 +26,24 @@ if ! command -v apache2ctl >/dev/null; then
     echo "Apache n'est pas installé : sudo apt install apache2 libapache2-mod-php php-mysql php-mbstring" >&2
     exit 1
 fi
+#    PHP peut être branché sur Apache de deux façons : le module php (libapache2-mod-php)
+#    ou PHP-FPM (paquet phpX.Y-fpm + module proxy_fcgi). Les deux conviennent.
 MODULES="$(apache2ctl -M 2>/dev/null || true)"
-if ! grep -q php <<<"$MODULES"; then
-    echo "Le module PHP d'Apache manque : sudo apt install libapache2-mod-php php-mysql php-mbstring" >&2
+if grep -q php_module <<<"$MODULES"; then
+    echo "PHP : module Apache (mod_php)"
+elif FPM_CONF="$(ls /etc/apache2/conf-available/ 2>/dev/null | grep -E '^php[0-9.]+-fpm\.conf$' | sort -V | tail -1)" && [[ -n "$FPM_CONF" ]]; then
+    FPM="${FPM_CONF%.conf}"                         # ex. php8.5-fpm
+    a2enmod -q proxy_fcgi setenvif
+    a2enconf -q "$FPM"
+    service "$FPM" start >/dev/null 2>&1 || true
+    echo "PHP : PHP-FPM ($FPM)"
+else
+    echo "PHP n'est pas branché sur Apache. Installez le module : sudo apt install libapache2-mod-php php-mysql php-mbstring" >&2
+    echo "(vérification : sudo apache2ctl -M | grep -i php)" >&2
+    exit 1
+fi
+if ! php -m | grep -qi pdo_mysql; then
+    echo "L'extension PDO MySQL manque : sudo apt install php-mysql" >&2
     exit 1
 fi
 
