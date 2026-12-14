@@ -29,7 +29,7 @@ php database/creer-compte.php             # crée le premier administrateur
 sudo bash config/apache/installer.sh      # installe le site dans Apache
 ```
 
-Puis ouvrir http://localhost:8080. Le site est servi par Apache, qui n'expose que le dossier `public/`.
+Puis ouvrir **http://localhost** (sans numéro de port). Le site est servi par Apache, qui n'expose que le dossier `public/` ; phpMyAdmin reste sur http://localhost/phpmyadmin.
 
 ## Sécurité
 

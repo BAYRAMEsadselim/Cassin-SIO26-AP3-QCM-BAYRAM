@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================
-# Installe le site dans Apache (Ubuntu / WSL)  →  http://localhost:8080
+# Installe le site dans Apache (Ubuntu / WSL)  →  http://localhost
 #
 #   cd ~/Cassin-SIO26-AP3-QCM-BAYRAM
 #   sudo bash config/apache/installer.sh
+#
+# Autre port possible si le 80 est déjà pris :  sudo bash config/apache/installer.sh 8080
 #
 # Le script peut être relancé sans risque (après un déplacement du projet par exemple).
 # ============================================================
 set -euo pipefail
 
-PORT=8080
+PORT="${1:-80}"
 SITE=qcm
 UTILISATEUR_WEB=www-data
 
@@ -47,14 +49,27 @@ if ! php -m | grep -qi pdo_mysql; then
     exit 1
 fi
 
-# 2. Apache écoute aussi sur le port 8080 (le port 80 reste à phpMyAdmin)
-if ! grep -qE "^\s*Listen\s+$PORT\b" /etc/apache2/ports.conf; then
+# 2. Port d'écoute
+#    - port 80 (par défaut) : Apache l'écoute déjà ; le site QCM remplace la page par défaut d'Apache.
+#      phpMyAdmin n'est pas touché (sa configuration est commune à tous les sites : http://localhost/phpmyadmin).
+#    - autre port : on l'ajoute à /etc/apache2/ports.conf.
+if [[ "$PORT" == "80" ]]; then
+    if [[ -e /etc/apache2/sites-enabled/000-default.conf ]]; then
+        a2dissite -q 000-default
+        echo "Page par défaut d'Apache (000-default) désactivée : http://localhost affiche maintenant le site QCM"
+    fi
+    # Ancienne installation sur le port 8080 : on retire la ligne ajoutée à l'époque
+    if grep -qx "Listen 8080" /etc/apache2/ports.conf; then
+        sed -i '/^Listen 8080$/d' /etc/apache2/ports.conf
+        echo "Ancien port 8080 retiré de /etc/apache2/ports.conf"
+    fi
+elif ! grep -qE "^\s*Listen\s+$PORT\b" /etc/apache2/ports.conf; then
     echo "Listen $PORT" >> /etc/apache2/ports.conf
     echo "Port $PORT ajouté à /etc/apache2/ports.conf"
 fi
 
 # 3. Hôte virtuel (DocumentRoot = public/) et réglages de sécurité
-sed "s|__RACINE__|$RACINE|g" "$RACINE/config/apache/qcm.conf" > "/etc/apache2/sites-available/$SITE.conf"
+sed -e "s|__RACINE__|$RACINE|g" -e "s|__PORT__|$PORT|g" "$RACINE/config/apache/qcm.conf" > "/etc/apache2/sites-available/$SITE.conf"
 #    (nom en « zz- » pour être lu APRÈS le security.conf d'Ubuntu, sinon ses réglages l'emporteraient)
 cp "$RACINE/config/apache/securite.conf" /etc/apache2/conf-available/zz-qcm-securite.conf
 a2ensite -q "$SITE"
@@ -89,5 +104,6 @@ apache2ctl configtest
 service apache2 restart
 
 echo
-echo "Site installé : http://localhost:$PORT"
+if [[ "$PORT" == "80" ]]; then URL="http://localhost"; else URL="http://localhost:$PORT"; fi
+echo "Site installé : $URL"
 echo "Journal des erreurs : sudo tail -f /var/log/apache2/$SITE-error.log"

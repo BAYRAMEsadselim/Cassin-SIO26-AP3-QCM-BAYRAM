@@ -35,7 +35,7 @@ footer: ${title} - ${author} - Page ${pageNo} / ${totalPages}
 
 ## 2. Procédure d'installation
 
-Environnement local Linux (WSL), projet dans le dossier personnel, servi par Apache sur http://localhost:8080 (seul `public/` est exposé).
+Environnement local Linux (WSL), projet dans le dossier personnel, servi par Apache sur http://localhost (seul `public/` est exposé).
 
 ```bash
 # Serveur web + PHP + modules nécessaires
@@ -88,15 +88,19 @@ sudo apt install apache2 libapache2-mod-php php-mysql php-mbstring   # si ce n'e
 sudo bash config/apache/installer.sh
 ```
 
-Le site est alors servi par Apache sur **http://localhost:8080** (phpMyAdmin reste sur http://localhost/phpmyadmin).
+Le site est alors servi par Apache sur **http://localhost**, sans numéro de port (phpMyAdmin reste sur http://localhost/phpmyadmin).
 Le script `config/apache/installer.sh` :
 
-1. ajoute `Listen 8080` à `/etc/apache2/ports.conf` ;
+1. remplace la page par défaut d'Apache (site `000-default`) par le site QCM sur le port 80 ; phpMyAdmin n'est pas touché ;
 2. installe l'hôte virtuel `config/apache/qcm.conf` (DocumentRoot = `public/`, tout le reste du projet interdit) et les réglages `config/apache/securite.conf` (version d'Apache masquée, méthode TRACE désactivée) ;
 3. donne à Apache (`www-data`) le droit de traverser le dossier personnel, d'écrire dans `storage/` et `uploads/`, et de lire `.env` (droits `640`, illisible par les autres utilisateurs) ;
 4. vérifie la configuration (`apache2ctl configtest`) et redémarre Apache.
 
-Il peut être relancé sans risque, par exemple après avoir déplacé le projet. Après un redémarrage du PC ou de WSL :
+Il peut être relancé sans risque, par exemple après avoir déplacé le projet. Le port 80 doit être libre côté Windows
+(XAMPP arrêté, service IIS « World Wide Web Publishing » désactivé). S'il ne peut pas l'être, le site peut utiliser un autre port :
+`sudo bash config/apache/installer.sh 8080`, puis http://localhost:8080.
+
+Après un redémarrage du PC ou de WSL :
 
 ```bash
 sudo service mariadb start && sudo service apache2 start
