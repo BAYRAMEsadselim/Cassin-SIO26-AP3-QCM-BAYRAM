@@ -110,7 +110,7 @@ Le projet contient deux scripts dans le dossier `database/` :
 | Script | Rôle |
 |---|---|
 | `create_database.sql` | Crée la base `qcm_db` et ses tables (la structure) |
-| `seed.sql` | Insère les données de test (rôles, comptes, matières, classes, questions...) |
+| `seed.sql` | Insère les données de test (rôles, types de questions, matières, classes, mots-clefs...) |
 
 **L'ordre compte** : toujours `create_database.sql` d'abord, puis `seed.sql`.
 
@@ -262,7 +262,7 @@ L'autre personne l'importe ensuite après `create_database.sql` (et à la place 
 
 | Problème | Solution |
 |---|---|
-| `Not Found` d'Apache en ouvrant `public/index.php` | Ouvrir le dossier `http://localhost/NOM_DU_DOSSIER/public/` (pas le fichier), ou utiliser le serveur PHP intégré (étape 8). Vérifier que le projet est bien dans `/var/www/html/` |
+| `Not Found` d'Apache en ouvrant `public/index.php` | Utiliser l'adresse configurée par `config/apache/installer.sh` (étape 8) au lieu d'ouvrir le fichier directement |
 | `Permission denied` dans `qcm-error.log` | Relancer `sudo bash config/apache/installer.sh`, qui remet les droits de `storage/`, `uploads/` et `.env` |
 | « Trop de tentatives de connexion » | 5 mots de passe faux de suite pour ce compte : attendre 15 minutes (ou supprimer `storage/cache/connexions/`) |
 | Les liens ou les pages renvoient une 404 sous Apache | Activer `rewrite` et mettre `AllowOverride All` (étape 8, option 2) |
@@ -272,7 +272,7 @@ L'autre personne l'importe ensuite après `create_database.sql` (et à la place 
 | `Unknown database` | Le script `database/create_database.sql` n'a pas été exécuté, ou `DB_NAME` dans `.env` ne vaut pas `qcm_db` (étapes 6 et 7) |
 | `Table '...' doesn't exist` | `create_database.sql` n'a pas été importé avant `seed.sql`, ou il a été importé dans une autre base |
 | `Duplicate entry ... for key 'PRIMARY'` à l'import de `seed.sql` | Le seed a déjà été importé : rejouer les trois commandes de l'étape 6 pour repartir de zéro |
-| Connexion impossible avec les comptes de test | `seed.sql` n'a pas été importé |
+| Les données de test n'apparaissent pas | Vérifier que `database/seed.sql` a été importé après `create_database.sql` |
 | Caractères accentués cassés | Importer avec `sudo mariadb --default-character-set=utf8mb4 < database/seed.sql` |
 | « Une erreur est survenue » / erreur 500 | Lire `sudo tail /var/log/apache2/qcm-error.log` et `storage/logs/app.log` (le plus souvent : MariaDB arrêté ou mot de passe de `.env` faux) |
 | Erreur `mbstring` | `sudo apt install php-mbstring` puis redémarrer Apache |
