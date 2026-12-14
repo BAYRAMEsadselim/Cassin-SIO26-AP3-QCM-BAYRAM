@@ -12,6 +12,7 @@ use App\Controllers\CompteController;
 use App\Controllers\HomeController;
 use App\Controllers\MatiereController;
 use App\Controllers\MotClefController;
+use App\Controllers\QuestionController;
 use App\Controllers\UserController;
 use App\Core\Router;
 use App\Middleware\AuthMiddleware;
@@ -20,7 +21,7 @@ use App\Security\Permission;
 
 return static function (Router $router): void {
     $connecte = new AuthMiddleware();
-    /** Contrôles d'une page d'administration : être connecté ET avoir la permission. */
+    /** Contrôles d'une page protégée : être connecté ET avoir la permission. */
     $admin = fn(Permission $permission): array => [$connecte, new AuthorizationMiddleware($permission)];
 
     // Authentification (publique)
@@ -61,6 +62,17 @@ return static function (Router $router): void {
     $router->post('/admin/classes/{id}/etudiants/{idEleve}/retirer', ClasseController::class, 'desinscrire', $acces);
     $router->post('/admin/classes/{id}/enseignements', ClasseController::class, 'ajouterEnseignement', $acces);
     $router->post('/admin/classes/{id}/enseignements/{idEnseignement}/retirer', ClasseController::class, 'retirerEnseignement', $acces);
+
+    // Banque de questions (formateurs et administrateurs)
+    $acces = $admin(Permission::GERER_QUESTIONS);
+    $router->get('/questions', QuestionController::class, 'index', $acces);
+    $router->get('/questions/nouvelle', QuestionController::class, 'create', $acces);
+    $router->post('/questions', QuestionController::class, 'store', $acces);
+    $router->get('/questions/{id}', QuestionController::class, 'show', $acces);
+    $router->get('/questions/{id}/modifier', QuestionController::class, 'edit', $acces);
+    $router->post('/questions/{id}', QuestionController::class, 'update', $acces);
+    $router->post('/questions/{id}/supprimer', QuestionController::class, 'destroy', $acces);
+    $router->post('/questions/{id}/dupliquer', QuestionController::class, 'duplicate', $acces);
 
     // Administration : mots clefs thématiques
     $acces = $admin(Permission::GERER_MOTS_CLEFS);

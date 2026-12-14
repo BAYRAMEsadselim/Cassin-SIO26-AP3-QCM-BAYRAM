@@ -110,5 +110,21 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
 - Vérifié sous Apache : passage depuis une installation 8080 existante, http://localhost → page de connexion, phpMyAdmin
   toujours accessible, `.env` et `.git/` en 403, port 8080 libéré, option de repli sur 8080.
 
+### Session du 14/12/2026 : banque de questions (issue #24)
+- Instruction : « tu peux faire la banque de questions (#24) ».
+- Produit : `Models/Question.php`, `Controllers/QuestionController.php`, vues `questions/` (liste, fiche, formulaire),
+  8 routes (permission `GERER_QUESTIONS`, formateurs et administrateurs), lien dans le menu, script du formulaire dans `main.js`,
+  8 tests (`tests/QuestionTest.php`, 45 au total).
+- Règles appliquées :
+  - 4 types : réponse unique (1 bonne réponse), réponses multiples (au moins 1), réponse négative (1 proposition fausse à trouver),
+    classement (l'ordre de saisie est l'ordre correct, enregistré dans `rangReponse`) ;
+  - 2 à 8 propositions de 100 caractères maximum, sans doublon ; au moins un mot clef ;
+  - une question utilisée par un QCM (`Compositions`) ne peut être ni modifiée ni supprimée, mais peut être dupliquée ;
+  - les mots clefs d'une question sont verrouillés (règle déjà en place dans le CRUD des mots clefs).
+- Vérifié sous Apache + MariaDB : les 4 types, messages d'erreur, filtres et pagination (28 questions), verrouillage par un QCM
+  ajouté à la main, duplication (l'ordre d'un classement est conservé), modification, suppression, refus pour un étudiant (403),
+  comportement du formulaire dans un navigateur (une seule case en réponse unique, cases masquées en classement).
+- Erreur dans mon propre test corrigée : le script de test cliquait sur « Se déconnecter » au lieu du bouton du formulaire.
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

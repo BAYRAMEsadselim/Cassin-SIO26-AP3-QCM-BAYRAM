@@ -45,10 +45,14 @@ $actif = fn(string $lien): string => str_starts_with($chemin, url($lien)) ? ' cl
         <?php if (Auth::aRole(Auth::FORMATEUR)): ?>
             <span class="menu-titre">Espace formateur</span>
             <a href="<?= e(url('/tableau-de-bord')) ?>"<?= $actif('/tableau-de-bord') ?>>Mes QCM</a>
-            <span class="menu-a-venir">Banque de questions</span>
         <?php elseif (Auth::aRole(Auth::ELEVE)): ?>
             <span class="menu-titre">Espace étudiant</span>
             <a href="<?= e(url('/tableau-de-bord')) ?>"<?= $actif('/tableau-de-bord') ?>>Mes QCM</a>
+        <?php endif; ?>
+
+        <?php if (Authorization::peut(Permission::GERER_QUESTIONS)): ?>
+            <span class="menu-titre">Questions</span>
+            <a href="<?= e(url('/questions')) ?>"<?= $actif('/questions') ?>>Banque de questions</a>
         <?php endif; ?>
 
         <div class="menu-bas">

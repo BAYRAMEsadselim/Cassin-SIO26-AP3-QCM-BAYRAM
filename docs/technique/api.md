@@ -38,6 +38,14 @@ Toutes les routes sont déclarées dans `config/routes.php` (chargé par `app/Co
 | POST | `/admin/classes/{id}/etudiants/{idEleve}/retirer` | `ClasseController::desinscrire` | `GERER_CLASSES` | Retirer un étudiant (refusé s'il a une copie dans la classe) |
 | POST | `/admin/classes/{id}/enseignements` | `ClasseController::ajouterEnseignement` | `GERER_CLASSES` | Ajouter une matière et son formateur (champ `association` = `idMatiere-idFormateur`) |
 | POST | `/admin/classes/{id}/enseignements/{idEnseignement}/retirer` | `ClasseController::retirerEnseignement` | `GERER_CLASSES` | Retirer une matière (refusé si un QCM l'utilise) |
+| GET | `/questions` | `QuestionController::index` | `GERER_QUESTIONS` | Banque de questions : filtres `?q=`, `?type=`, `?mot_clef=`, `?statut=libre\|utilisee`, pages `?page=` (20 par page) |
+| GET | `/questions/nouvelle` | `QuestionController::create` | `GERER_QUESTIONS` | Formulaire de création |
+| POST | `/questions` | `QuestionController::store` | `GERER_QUESTIONS` | Création (`type`, `titre`, `propositions[]`, `correctes[]`, `commentaire`, `mots_clefs[]`) |
+| GET | `/questions/{id}` | `QuestionController::show` | `GERER_QUESTIONS` | Fiche de la question (bonnes réponses, ordre, mots clefs) |
+| GET | `/questions/{id}/modifier` | `QuestionController::edit` | `GERER_QUESTIONS` | Formulaire de modification (refusé si un QCM utilise la question) |
+| POST | `/questions/{id}` | `QuestionController::update` | `GERER_QUESTIONS` | Modification (refusée si un QCM utilise la question) |
+| POST | `/questions/{id}/supprimer` | `QuestionController::destroy` | `GERER_QUESTIONS` | Suppression (refusée si un QCM utilise la question) |
+| POST | `/questions/{id}/dupliquer` | `QuestionController::duplicate` | `GERER_QUESTIONS` | Copie modifiable, puis redirection vers son formulaire |
 | GET | `/admin/mots-clefs` | `MotClefController::index` | `GERER_MOTS_CLEFS` | Liste (recherche : `?q=`) + formulaire d'ajout |
 | POST | `/admin/mots-clefs` | `MotClefController::store` | `GERER_MOTS_CLEFS` | Création |
 | GET | `/admin/mots-clefs/{id}/modifier` | `MotClefController::edit` | `GERER_MOTS_CLEFS` | Formulaire de modification |
