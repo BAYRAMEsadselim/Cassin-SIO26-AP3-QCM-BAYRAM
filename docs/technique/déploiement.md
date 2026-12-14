@@ -9,7 +9,7 @@ subject: Documentation technique
 
 ## 1. Principe
 
-Le site est servi par **Apache** (plus par le serveur intégré `php -S`), sur **http://localhost:8080**.
+Le site est servi par **Apache** (plus par le serveur intégré `php -S`), sur **http://localhost** (port 80, sans numéro dans l'adresse). phpMyAdmin reste sur http://localhost/phpmyadmin.
 Apache ne sert que le dossier **`public/`** : c'est la principale protection des informations sensibles.
 
 ```
@@ -28,9 +28,9 @@ Une requête vers une URL qui n'est pas un fichier de `public/` (par exemple `/a
 
 | Fichier | Installé dans | Rôle |
 |---|---|---|
-| `config/apache/qcm.conf` | `/etc/apache2/sites-available/qcm.conf` | Hôte virtuel sur le port 8080 : DocumentRoot = `public/`, reste du projet interdit, fichiers cachés interdits, journaux dédiés |
+| `config/apache/qcm.conf` | `/etc/apache2/sites-available/qcm.conf` | Hôte virtuel sur le port 80 (remplace la page par défaut `000-default`) : DocumentRoot = `public/`, reste du projet interdit, fichiers cachés interdits, journaux dédiés |
 | `config/apache/securite.conf` | `/etc/apache2/conf-available/zz-qcm-securite.conf` | Version d'Apache masquée (`ServerTokens Prod`, `ServerSignature Off`), méthode `TRACE` désactivée |
-| `config/apache/installer.sh` | — | Installe les deux fichiers, ajoute `Listen 8080`, règle les droits, vérifie la configuration et redémarre Apache |
+| `config/apache/installer.sh` | — | Vérifie que PHP est branché sur Apache (`mod_php` ou PHP-FPM), installe les deux fichiers, désactive `000-default` (ou ajoute `Listen` si un autre port est demandé : `installer.sh 8080`), règle les droits, vérifie la configuration et redémarre Apache |
 | `.htaccess` (racine) et `public/.htaccess` | — | Filet de sécurité si le projet est copié dans `/var/www/html` avec `AllowOverride All` : tout est interdit sauf `public/` |
 
 ## 3. Installation
@@ -82,7 +82,7 @@ sudo service apache2 reload               # seulement si config/apache/ a chang�
 ## 6. Liste de contrôle avant une démonstration ou une mise en ligne
 
 - [ ] `APP_DEBUG=false` dans `.env`.
-- [ ] `curl -I http://localhost:8080/.env` répond `403` ou `404`, jamais `200`.
+- [ ] `curl --noproxy '*' -I http://localhost/.env` répond `403` ou `404`, jamais `200`.
 - [ ] Aucune copie du projet dans `/var/www/html` (sinon : `sudo rm -r /var/www/html/Cassin-SIO26-AP3-QCM-BAYRAM`).
 - [ ] Les anciens comptes de test (`admin@example.test`…, mot de passe connu) sont supprimés de la base.
 - [ ] L'ancien utilisateur MariaDB `qcm` (mot de passe `qcm_dev` resté dans l'historique Git) est supprimé : `sudo mariadb -e "DROP USER IF EXISTS 'qcm'@'localhost';"`.

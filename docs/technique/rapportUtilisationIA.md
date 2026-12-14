@@ -99,5 +99,16 @@ Voir le commit `feat: socle MVC fonctionnel et CRUD des matières` sur la branch
   création de compte, tous les CRUD, fichiers sensibles (403/404), en-têtes, blocage après 5 essais, page d'erreur avec la base arrêtée,
   expiration de session, installation en sous-dossier de `/var/www/html`.
 
+### Session du 14/12/2026 : PHP-FPM et site sur http://localhost
+- Instruction 1 (Esadselim) : le script d'installation refusait de continuer (« module PHP manque ») alors que PHP fonctionnait.
+  Cause : sur ce PC, PHP est branché sur Apache par PHP-FPM, que le script ne reconnaissait pas. Script corrigé (PR #39),
+  testé avec mod_php, PHP-FPM seul et aucun des deux.
+- Instruction 2 (professeur) : le site doit s'ouvrir avec `localhost`, sans numéro de port.
+  L'hôte virtuel passe du port 8080 au port 80 et remplace la page par défaut d'Apache (`000-default`) ;
+  phpMyAdmin reste accessible sur http://localhost/phpmyadmin (sa configuration est commune à tous les sites).
+  Le script retire l'ancien `Listen 8080` et accepte un autre port en option (`installer.sh 8080`) si le 80 est occupé.
+- Vérifié sous Apache : passage depuis une installation 8080 existante, http://localhost → page de connexion, phpMyAdmin
+  toujours accessible, `.env` et `.git/` en 403, port 8080 libéré, option de repli sur 8080.
+
 ### Analyse de l'équipe
 *(À compléter : ce qui a été relu et compris, ce qui a été modifié, ce qui a été appris, limites constatées.)*

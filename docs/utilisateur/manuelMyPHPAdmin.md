@@ -204,7 +204,7 @@ sudo bash config/apache/installer.sh
 ```
 
 Le script crée l'hôte virtuel, règle les droits (`storage/`, `uploads/`, `.env`) et redémarre Apache.
-Il affiche à la fin `Site installé : http://localhost:8080`.
+Il affiche à la fin `Site installé : http://localhost`.
 
 ### Créer le premier administrateur
 
@@ -218,10 +218,10 @@ Les autres comptes (formateurs, étudiants) se créent ensuite dans l'applicatio
 ### Ouvrir le site
 
 ```
-http://localhost:8080/
+http://localhost/
 ```
 
-phpMyAdmin reste à son adresse habituelle : http://localhost/phpmyadmin.
+Le site s'ouvre en tapant simplement `localhost` dans la barre d'adresse. phpMyAdmin reste à son adresse habituelle : http://localhost/phpmyadmin.
 
 Après chaque redémarrage du PC ou de WSL :
 
@@ -276,4 +276,4 @@ L'autre personne l'importe ensuite après `create_database.sql` (et à la place 
 | Caractères accentués cassés | Importer avec `sudo mariadb --default-character-set=utf8mb4 < database/seed.sql` |
 | « Une erreur est survenue » / erreur 500 | Lire `sudo tail /var/log/apache2/qcm-error.log` et `storage/logs/app.log` (le plus souvent : MariaDB arrêté ou mot de passe de `.env` faux) |
 | Erreur `mbstring` | `sudo apt install php-mbstring` puis redémarrer Apache |
-| Port 80, 8080 ou 3306 déjà utilisé | Fermer l'autre service (XAMPP, Skype, IIS, autre MySQL), ou changer `PORT=8080` dans `config/apache/installer.sh` et `*:8080` dans `config/apache/qcm.conf` |
+| Port 80 ou 3306 déjà utilisé | Fermer l'autre service (XAMPP, Skype, IIS, autre MySQL). Si le port 80 ne peut pas être libéré : `sudo bash config/apache/installer.sh 8080`, puis http://localhost:8080 |
